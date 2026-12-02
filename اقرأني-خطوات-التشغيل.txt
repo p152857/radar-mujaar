@@ -1,0 +1,67 @@
+منصة رادار المخاطر — النسخة المستقلة (بدون حساب Claude)
+=========================================================
+
+الملفات:
+  index.html            المنصة
+  config.js             إعدادات الربط بـ Firebase (تُعبّأ مرة واحدة)
+  firestore.rules       قواعد الحماية والصلاحيات (تُلصق في Firebase)
+  manifest.webmanifest, sw.js, icon-*.png   لتثبيت المنصة على الجوال كتطبيق
+  netlify.toml          إعدادات الاستضافة
+
+أولاً: إنشاء مشروع Firebase (مجاني)
+------------------------------------
+1) ادخل https://console.firebase.google.com بحساب Google ← Add project ← سمِّه radar-mujaar ← أكمل (يمكن إيقاف Google Analytics).
+2) Build ← Authentication ← Get started ← Sign-in method:
+     - فعّل Anonymous  (لدخول المنسوبات برمز المدرسة)
+     - فعّل Email/Password (لدخول المسؤولات)
+3) Build ← Firestore Database ← Create database ← اختر أقرب موقع (مثل europe-west أو me-central إن ظهر) ← Production mode.
+4) Firestore ← تبويب Rules ← احذف المكتوب والصق محتوى ملف firestore.rules كاملاً ← Publish.
+5) Project settings (رمز الترس) ← Your apps ← أيقونة الويب </> ← سجّل التطبيق ← انسخ قيم firebaseConfig
+   وضعها في config.js مكان القيم الفارغة (أو أرسلها لي لأضعها لك).
+
+ثانياً: البيانات الأساسية في Firestore (من تبويب Data)
+------------------------------------------------------
+أ) رمز المدرسة الذي تدخل به المنسوبات:
+   Start collection ← config ← Document ID: gate ← حقل k (string) = رمز تختاره، مثل 4729
+ب) المسؤولات: Start collection ← officials ← لكل مسؤولة مستند:
+   Document ID = بريدها بأحرف إنجليزية صغيرة، وحقل pos (string) = رمز منصبها:
+     principal = مديرة المدرسة (شمعة أبو عقيل)
+     vp1       = الوكيلة (سكبة مدخلي)
+     vp2       = الوكيلة (مصباح مكرمي)
+     coord     = منسقة الأمن والسلامة (زهراء علي ماطر مدخلي)
+     activity  = رائدة النشاط (أريج علوش)
+     counsel   = المرشدة الطلابية (أفراح شعبي)
+ج) Authentication ← Users ← Add user: أنشئ لكل مسؤولة حساباً بالبريد نفسه وكلمة مرور تسلّمها لها.
+
+ثالثاً (الطريقة الأسهل): الرفع على Firebase Hosting من حاسبك
+----------------------------------------------------------
+1) ثبّت Node.js من https://nodejs.org (نسخة LTS).
+2) افتح موجّه الأوامر (cmd) داخل مجلد المنصة بعد فك الضغط، ونفّذ:
+     npm install -g firebase-tools
+     firebase login
+     firebase use --add        (اختر مشروعك radar-mujaar)
+     firebase deploy
+3) يظهر الرابط: https://radar-mujaar.web.app — ويُرفع معه ملف القواعد تلقائياً،
+   ونطاق web.app مسموح للدخول تلقائياً (لا حاجة لخطوة Authorized domains).
+
+أو: النشر على Netlify
+-------------------------
+1) ادخل https://app.netlify.com/drop وأنت مسجّل الدخول.
+2) اسحب مجلد المنصة (بعد فك الضغط) إلى الصفحة. ستحصل على رابط مثل https://xxxx.netlify.app
+3) Site configuration ← Change site name ← مثلاً radar-mujaar  (يصبح الرابط radar-mujaar.netlify.app)
+4) مهم: في Firebase ← Authentication ← Settings ← Authorized domains ← Add domain ← اكتب نطاق موقعك
+   (مثل radar-mujaar.netlify.app). بدون هذه الخطوة لن يعمل الدخول.
+
+رابعاً: الاستخدام
+-----------------
+- المنسوبات: يفتحن الرابط ← «دخول المنسوبات» ← رمز المدرسة + الاسم. يبقى الدخول محفوظاً على الجهاز.
+- المسؤولات: «دخول المسؤولات» ← البريد وكلمة المرور.
+- على الجوال: من قائمة المتصفح «إضافة إلى الشاشة الرئيسية» فتُثبَّت المنصة كتطبيق بأيقونة.
+- شاشة الإدارة وغرفة الحارس: تُترك مفتوحة على «شاشة الرادار» ← «ملء الشاشة» ← «تفعيل التنبيهات الصوتية».
+- رمز QR لكل موقع يفتح المنصة على الموقع نفسه مباشرة (مثل https://radar-mujaar.netlify.app/#F1-10).
+
+لتغيير رمز المدرسة (مثلاً عند انتهاء العام): عدّل الحقل k في config/gate؛ يُطلب من الجميع الدخول بالرمز الجديد.
+لإيقاف مسؤولة: احذف مستندها من officials، أو عطّل حسابها في Authentication.
+
+حدود مجانية Firebase (Spark): 50 ألف قراءة و20 ألف كتابة يومياً — تكفي مدرسة بسهولة.
+المنصة نظام تصوري قيد التجربة وفق وثيقة RADAR، وليست نظام إنذار معتمداً.

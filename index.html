@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رادار المخاطر</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e3438">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: مركز عمليات مدرسي حقيقي وفق وثيقة RADAR — هادئ حتى يقع الحدث، ثم صاخب وواضح على كل الأجهزة
+   IDEA: شاشة رادار مراقبة + مخطط الإخلاء المعلّق على الجدار وقد صار حياً ومشتركاً بين المنسوبات
+   PICTURE: رادار دائري حلقاته الأدوار وقطاعاته الجهات، يتلوّن كله حسب عدد البلاغات ودرجتها؛ ومخططات الأدوار
+   COLOUR and TYPE: هوية الوثيقة (تركوازي داكن + نعناعي)؛ ألوان المستويات الخمسة حصراً للحالات؛ Cairo
+   LAYOUT: شريط حالة وحساب، أدوات، الرادار/المخطط كبيراً ولوحة عمليات جانبية، ثم الحسابات والمصفوفة */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f1,#0a1213);--panel:light-dark(#ffffff,#121c1d);--line:light-dark(#d3dddb,#253536);
+--ink:light-dark(#0f2224,#ebf3f2);--mute:light-dark(#53666a,#97aaa8);--plan:light-dark(#fbfcfc,#0f191a);--wall:light-dark(#22383a,#7e9a97);
+--l5:#C72E39;--l4:#E06A20;--l3:#C58A05;--l2:#2563A6;--l1:#16834E;--l0:#7b8785;--brand:#0e3438;--mint:#4fd1a5;--rc:#16834E}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Cairo,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:var(--ink)}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 14px;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,.z:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+select,input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 10px;font-size:16px}
+header{background:var(--brand);color:#fff;padding:12px max(4vw,14px)}
+header .in{max-width:1400px;margin:auto;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(24px,3.4vw,34px);font-weight:900;line-height:1.1}h1 span{color:var(--mint);font-size:.6em;letter-spacing:2px;margin-inline-start:8px}
+header small{opacity:.8;font-size:14px}
+.status{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.08);border-radius:14px;padding:6px 14px 6px 8px}
+.status .big{display:flex;gap:8px;align-items:center;font-weight:900;font-size:18px;padding:4px 12px;border-radius:10px;background:var(--c);color:#fff;white-space:nowrap}
+.status small{display:block;line-height:1.4;font-size:13px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.st{background:rgba(255,255,255,.1);border-radius:99px;padding:3px 12px;font-size:14px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.st b{font-size:16px;font-variant-numeric:tabular-nums}
+.mode{background:repeating-linear-gradient(-45deg,#ffcf33 0 14px,#1d1d1d 14px 28px);color:#111;text-align:center;font-weight:900;padding:2px}
+.mode span{background:#ffcf33;padding:0 14px;border-radius:6px}
+.mode.real{background:var(--l5);color:#fff}.mode.real span{background:transparent}
+.acct{max-width:1400px;margin:10px auto 0;padding:0 max(4vw,14px)}
+.acct .in{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.acct b{font-size:17px}.acct .perm{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:13px;border-radius:99px;padding:2px 10px;background:var(--line);font-weight:700;white-space:nowrap}
+.pill.ok{background:rgba(22,131,78,.16);color:light-dark(#0d5c36,#7fe0b0)}.pill.no{background:rgba(199,46,57,.12);color:light-dark(#9d1f2a,#ff9aa1)}
+.sync{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.arm{background:var(--l5);color:#fff;border-color:var(--l5);margin-inline-start:auto}
+.arm.on{background:var(--l1);border-color:var(--l1)}
+.ico{width:18px;height:18px;flex:none;display:inline-block;vertical-align:-3px}
+.wrap{max-width:1400px;margin:auto;padding:12px max(4vw,14px) 40px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar .sep{flex:1}.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.drill{background:var(--l5);color:#fff;border-color:var(--l5)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;align-items:start}
+.stage{position:relative;perspective:1800px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:10px;overflow:hidden}
+.layers{position:relative;aspect-ratio:1200/790;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.layer{position:absolute;inset:0;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .45s;border-radius:14px}
+.layer svg{width:100%;height:100%;display:block}
+.layer:not(.on){opacity:0;pointer-events:none;transform:translateY(16px)}
+.ltag{display:none}
+.stage.d3{padding:150px 10px 120px}
+.stage.d3 .layers{transform:rotateX(56deg) rotateZ(-32deg) scale(.6)}
+.stage.d3 .layer{opacity:1;pointer-events:auto;cursor:pointer;transform:translateZ(calc(var(--i)*150px))}
+.stage.d3 .layer .bgp{fill-opacity:.82}
+.stage.d3 .ltag{display:block;position:absolute;top:-6px;inset-inline-start:-6px;background:var(--brand);color:#fff;font-weight:900;padding:2px 14px;border-radius:8px;font-size:26px}
+.stage.d3 .layer.alarm{box-shadow:0 0 0 4px var(--l5),0 0 60px 10px rgba(199,46,57,.55)}
+.stage.rv .layers{display:none}.stage:not(.rv) .radar{display:none}
+.bgp{fill:var(--plan);stroke:var(--wall);stroke-width:2}
+svg text{font-family:Cairo,sans-serif;fill:var(--ink);font-weight:700;pointer-events:none}
+.z rect{stroke:var(--wall);stroke-width:2.5;transition:fill .3s}
+.z[tabindex]{cursor:pointer}.z[tabindex]:hover rect{filter:brightness(.93) saturate(1.3)}
+.z.sel rect{stroke:var(--mint);stroke-width:5}
+.z[data-lv="5"] rect{fill:rgba(199,46,57,.45)!important;animation:blink 1s steps(2) infinite}
+.z[data-lv="4"] rect{fill:rgba(224,106,32,.42)!important}
+.z[data-lv="3"] rect{fill:rgba(197,138,5,.38)!important}
+.z[data-lv="2"] rect{fill:rgba(37,99,166,.25)!important}
+@keyframes blink{50%{fill:rgba(199,46,57,.16)}}
+.t-cls rect{fill:rgba(242,170,120,.3)}.t-lab rect,.t-elv rect{fill:rgba(165,140,230,.32)}.t-adm rect,.t-ent rect{fill:rgba(110,170,240,.3)}
+.t-wc rect{fill:rgba(110,170,240,.2)}.t-kit rect,.t-can rect{fill:rgba(240,140,190,.3)}.t-yard rect{fill:rgba(22,131,78,.08)}
+.t-cor rect{fill:rgba(128,140,135,.07);stroke-dasharray:6 6;stroke-width:1.2}.t-void rect{fill:rgba(128,140,135,.12);stroke-dasharray:10 8}
+.t-out rect{fill:rgba(22,131,78,.08);stroke-width:5}.t-grd rect{fill:rgba(224,170,100,.45)}.t-asm rect{fill:rgba(22,131,78,.32)}
+.t-wait rect{fill:rgba(230,220,140,.45)}.t-park rect{fill:rgba(128,140,135,.2)}.t-bld rect{fill:rgba(128,140,135,.22)}.t-gate rect{fill:rgba(22,131,78,.45)}
+.route{fill:none;stroke:var(--l1);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14 12;opacity:.55}
+.layer.drilling .route{opacity:1;animation:dash .5s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+.hide-ext .eq-ext,.hide-alm .eq-alm,.hide-rt .route,.hide-rt .ex{display:none}
+.pin{pointer-events:none}.pring{animation:pr 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pr{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(3)}}
+/* radar screen */
+.radar{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;background:#061314;border-radius:14px;padding:14px;color:#dff;min-height:420px;transition:box-shadow .6s}
+.radar.hot{box-shadow:inset 0 0 0 3px var(--rc),inset 0 0 90px -10px var(--rc)}
+.radar>svg{width:100%;height:auto;display:block;aspect-ratio:1}
+.radar>svg text{fill:#9fc9c2}
+.icw{background:#fff;border-radius:50%;padding:3px;display:inline-grid;line-height:0}.icw .ico{width:20px;height:20px}
+.alarm-ov .icw{padding:14px}.alarm-ov .icw .ico{width:72px;height:72px}
+.rside{display:flex;flex-direction:column;gap:10px}
+.rstate{border-radius:14px;padding:12px 14px;background:var(--rc);color:#fff;transition:background .6s}
+.rstate b{display:flex;gap:8px;align-items:center;font-size:clamp(22px,2.6vw,30px);font-weight:900;line-height:1.15}
+.rstate span{font-size:14px;opacity:.92}
+.rlist{list-style:none;margin:0;padding:0;display:grid;gap:6px;overflow:auto;max-height:420px}
+.rlist li button{width:100%;text-align:start;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;background:#0c2224;border:1px solid #1d3b3d;color:#e6f4f1;border-inline-start:6px solid var(--c);padding:8px 10px;font-weight:600}
+.rlist small{grid-column:2;color:#8fb3ad;font-size:13px}
+.rbtns{display:flex;gap:6px;flex-wrap:wrap}.rbtns button{background:#0c2224;color:#dff;border-color:#1d3b3d}
+.radar:fullscreen{padding:3vh 3vw;align-items:center}.radar:fullscreen .rlist{max-height:70vh}
+.hud{position:absolute;top:18px;inset-inline-end:18px;background:rgba(0,0,0,.75);color:#fff;border-radius:10px;padding:4px 12px;font-size:14px;z-index:3;font-variant-numeric:tabular-nums;display:none}
+.hud b{font-size:20px;color:#ffcf33}
+.toasts{position:absolute;top:14px;inset-inline-start:14px;z-index:4;display:grid;gap:8px;width:min(370px,calc(100% - 28px))}
+.toast{background:#0c1a1c;color:#eef;border-radius:14px;padding:10px 14px;border-inline-start:7px solid var(--c);box-shadow:0 14px 30px rgba(0,0,0,.35);font-size:14px;animation:tin .35s ease-out}
+.toast b{display:flex;gap:6px;align-items:center;font-size:15px;color:#fff}.toast span{color:#b9c9c6}
+.toast i{font-style:normal;background:#ffcf33;color:#111;border-radius:6px;padding:0 6px;font-size:12px;font-weight:900}
+@keyframes tin{from{opacity:0;transform:translateY(-10px)}}
+/* alarm overlay on every device */
+.alarm-ov{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:16px;background:color-mix(in srgb,var(--c) 82%,#000);color:#fff;animation:flash 1s steps(2) infinite}
+.alarm-ov.show{display:grid}
+@keyframes flash{50%{background:color-mix(in srgb,var(--c) 55%,#000)}}
+.alarm-ov .box{max-width:560px;width:100%;text-align:center}
+
+.alarm-ov h2{font-size:clamp(30px,6vw,48px);margin:6px 0;line-height:1.1;font-weight:900}
+.alarm-ov p{font-size:20px;margin:4px 0 16px}
+.alarm-ov .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.alarm-ov button{background:#fff;color:#111;font-size:18px;min-height:54px;padding:0 24px;border:0}
+.alarm-ov button.sec{background:transparent;color:#fff;border:2px solid #fff}
+.alarm-ov i{font-style:normal;background:#ffcf33;color:#111;border-radius:8px;padding:0 10px;font-weight:900}
+aside{display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h2{font-size:19px;margin:0 0 6px;line-height:1.3}
+.mute{color:var(--mute);font-size:14px}
+.meta{display:flex;gap:12px;align-items:flex-start}
+#qr{flex:none;background:#fff;padding:6px;border-radius:10px;width:96px;height:96px}
+#qr img,#qr canvas{width:84px!important;height:84px!important}
+.code{font-weight:900;font-size:18px;letter-spacing:1px;direction:ltr;display:inline-block}
+.find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:12px}
+.hz{display:grid;gap:6px;margin-top:8px;max-height:380px;overflow:auto;padding-inline-end:4px}
+.hz button{text-align:start;border-inline-start:7px solid var(--c);font-weight:600;font-size:15px;display:flex;gap:8px;align-items:center}
+.hz button em{font-style:normal;direction:ltr;font-size:13px;color:var(--mute);font-weight:700;flex:none}
+.hz h3{font-size:14px;margin:8px 0 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.lock{font-size:12px;font-weight:700;color:var(--mute);background:var(--line);border-radius:6px;padding:0 6px}
+.sos{background:var(--l5);color:#fff;border-color:var(--l5);width:100%;margin-top:10px;font-size:17px}
+.log{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;max-height:560px;overflow:auto}
+.log li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:start;border:1px solid var(--line);border-inline-start:6px solid var(--c);border-radius:12px;padding:10px}
+.log small{display:block;color:var(--mute);font-size:13px}
+.chip{display:inline-block;font-size:12px;font-weight:900;border-radius:6px;padding:0 6px;margin-inline-start:4px;background:var(--line)}
+.chip.tr{background:#ffcf33;color:#111}.chip.esc{background:var(--l5);color:#fff}
+.log .act{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.log .act button,.log .act select{min-height:38px;font-size:14px;padding:0 10px}
+.log li.fin{opacity:.55}
+.two>:only-child{grid-column:1/-1}
+.lg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1 1 360px}.lg b{flex:0 0 100%}.lg input{flex:1 1 140px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute)}
+.yes{color:var(--l1);font-weight:900}.nop{color:var(--mute)}
+.mx{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:4px;margin-top:10px;font-size:13px;text-align:center}
+.mx button{min-height:44px;padding:0;border:0;color:#fff;font-weight:900;font-size:16px;font-variant-numeric:tabular-nums}
+.mx button.on{outline:3px solid var(--ink);outline-offset:1px}
+.mx .ax{color:var(--mute);display:grid;place-items:center;font-weight:700;line-height:1.2}
+#mxOut{margin-top:10px;font-weight:700;min-height:28px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend span{display:flex;gap:6px;align-items:center}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.mem{display:grid;gap:8px;margin-top:8px}
+.mem div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.mem div b{flex:1 1 160px}
+@media(max-width:980px){.main,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.radar{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stage.d3{padding:80px 4px 70px}.stage.d3 .ltag{font-size:20px}.bar .sep{display:none}.status{width:100%}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}}
+@media(prefers-reduced-motion:reduce){.layer,.layers{transition:none}.pring,.route,.z rect,.alarm-ov{animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+ <div><h1>رادار<span>RADAR</span></h1><small>منظومة الرصد والإنذار المبكر · ثانوية مجعر والعوق الفكري والبصري</small></div>
+ <div class="status" id="status"></div>
+ <div class="stats" id="stats"></div>
+</div></header>
+<div class="mode" id="modeBar"><span>وضع التدريب — البلاغات الجديدة موسومة «تدريب» وليست حالات حقيقية</span></div>
+<div class="acct"><div class="in" id="acct"><span class="sync">جارٍ التحميل…</span></div></div>
+
+<div class="wrap">
+ <div class="bar">
+  <div class="tabs" id="tabs"></div>
+  <span class="sep"></span>
+  <button id="tExt" aria-pressed="true">الطفايات</button>
+  <button id="tAlm" aria-pressed="true">الإنذار</button>
+  <button id="tRt" aria-pressed="true">مسارات الإخلاء</button>
+  <button id="mode" aria-pressed="true">وضع التدريب</button>
+  <button class="drill" id="drill">تمرين إخلاء</button>
+ </div>
+
+ <div class="main">
+  <div>
+   <div class="stage rv" id="stage">
+    <div class="toasts" id="toasts" aria-live="assertive"></div>
+    <div class="hud" id="hud"></div>
+    <div class="radar" id="radar">
+     <svg viewBox="0 0 800 800" id="rsvg" role="img" aria-label="شاشة الرادار"></svg>
+     <div class="rside">
+      <div class="rstate" id="rstate"></div>
+      <div class="rbtns"><button id="fs">ملء الشاشة</button><button data-go="f1">المخطط</button></div>
+      <ul class="rlist" id="rlist"></ul>
+     </div>
+    </div>
+    <div class="layers" id="layers"></div>
+   </div>
+   <div class="legend" id="legend"></div>
+  </div>
+  <aside>
+   <div class="card" id="zcard" aria-live="polite"></div>
+   <div class="card">
+    <h2>مركز العمليات · دورة البلاغ</h2>
+    <div class="mute">جديد ← قيد التحقق ← نشط ← قيد المعالجة ← تحت المراقبة ← مغلق. الإغلاق والإلغاء للمديرة والوكيلتين ومنسقة الأمن والسلامة فقط. تأكيد الاستلام يوقف التكرار على جهازك ولا يغلق الحالة.</div>
+    <ul class="log" id="log"></ul>
+   </div>
+  </aside>
+ </div>
+
+ <div class="two">
+  <div class="card">
+   <h2>الأدوار والصلاحيات</h2>
+   <table class="stack"><thead><tr><th>المنصب</th><th>الاسم</th><th>بلاغ عادي</th><th>بلاغ خطير/حرج</th><th>إدارة وإغلاق</th></tr></thead><tbody id="roleT"></tbody></table>
+   <p class="note">البلاغ العادي = متوسط (3) أو منخفض (2). البلاغ الخطير/الحرج = مرتفع (4) أو حرج (5) أو SOS. المنسوبات يدخلن برمز المدرسة واسمهن؛ المسؤولات بالبريد وكلمة المرور. مدير النظام يدير الحسابات من لوحة Firebase.</p>
+  </div>
+   </div>
+ <div class="two">
+  <div class="card">
+   <h2>مصفوفة المخاطر للتقدير الوقائي</h2>
+   <div class="mute">الاحتمالية (١–٥) × شدة الأثر (١–٥). اضغطي خانة لمعرفة المستوى.</div>
+   <div class="mx" id="mx"></div>
+   <div id="mxOut"></div>
+   <p class="note">التهديد المباشر للحياة يُصنَّف حرجاً فوراً. الأثر الكارثي يستوجب مراجعة مختصة ولو كانت الاحتمالية منخفضة. ضرب المصفوفة لا يُنتج المستوى الأخضر.</p>
+  </div>
+  <div class="card">
+   <h2>ضوابط التشغيل</h2>
+   <ul class="mute" style="margin:6px 0 0;padding-inline-start:20px;font-size:15px">
+    <li>لا تنتظري إدخال البلاغ قبل حماية الأرواح والاتصال بالجهات المختصة: الدفاع المدني 998، الهلال الأحمر 997، الشرطة 999.</li>
+    <li>التنبيه يصل لحظياً إلى كل جهاز مفتوحة عليه المنصة. اتركيها مفتوحة على شاشة الإدارة وغرفة الحارس، واضغطي «تفعيل التنبيهات الصوتية» مرة عند فتحها. ثبّتيها على الجوال من قائمة المتصفح: «إضافة إلى الشاشة الرئيسية».</li>
+    <li>درجة الخطورة منفصلة عن نوع الاستجابة: الأحمر لا يعني الإخلاء تلقائياً.</li>
+    <li>الإعلان الصوتي يذكر الموقع فقط، بلا أسماء طالبات أو تفاصيل صحية.</li>
+    <li>عند انقطاع الاتصال تتحول الحالة إلى الرمادي ولا يظهر الأخضر. المنصة لا تتحكم في أجهزة الحريق أو الأبواب أو الصافرات الفعلية.</li>
+   </ul>
+   <p class="note">وفق وثيقة RADAR التأسيسية (الإصدار 1.0). نظام تصوري قيد التجربة، وليس نظام إنذار معتمداً.</p>
+  </div>
+ </div>
+</div>
+
+<div class="alarm-ov" id="ov" role="alertdialog" aria-modal="true" aria-labelledby="ovT"><div class="box">
+ <div id="ovI"></div><h2 id="ovT"></h2><p id="ovP"></p>
+ <div class="row"><button id="ovAck">تأكيد الاستلام</button><button class="sec" id="ovGo">عرض الموقع</button></div>
+</div></div>
+
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- levels ---------- */
+const L={5:{n:'حرج',c:'#C72E39'},4:{n:'مرتفع',c:'#E06A20'},3:{n:'متوسط',c:'#C58A05'},2:{n:'منخفض',c:'#2563A6'},1:{n:'طبيعي',c:'#16834E'},0:{n:'غير معروف',c:'#7b8785'}};
+const icoP={5:'<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="currentColor"/><path d="M12 7v6M12 16.5v.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>',
+ 4:'<path d="M12 2l11 19H1z" fill="currentColor"/><path d="M12 9v5M12 17.3v.2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
+ 3:'<path d="M12 1l11 11-11 11L1 12z" fill="currentColor"/><path d="M12 7v6M12 16.3v.2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
+ 2:'<circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 11v6M12 7.3v.2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
+ 1:'<circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ 0:'<circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M9.2 9.3a2.9 2.9 0 1 1 3.8 2.8c-.8.3-1 .8-1 1.6M12 17v.2" stroke="#fff" stroke-width="2.3" fill="none" stroke-linecap="round"/>'};
+const ico=(l,col)=>`<svg class="ico" viewBox="0 0 24 24" style="color:${col||L[l].c}">${icoP[l]}</svg>`;
+const icw=l=>`<span class="icw">${ico(l)}</span>`;
+const lvTxt=l=>`${L[l].n} (${l})`;
+/* ---------- hazard register R001–R054 ---------- */
+const RG={5:['حريق داخل المبنى','تصاعد أدخنة مجهولة المصدر','انفجار داخل المدرسة أو بالقرب منها','انهيار مبنى أو جزء منه','تسرب غاز خطير','سيول تهدد المبنى','صعق كهربائي','تهديد أمني مباشر','جسم مشبوه','احتجاز أو تهديد للأرواح','توقف التنفس أو القلب','اختناق شديد','تدافع طلابي خطير','حادث دهس','تسمم جماعي','تسرب مواد كيميائية خطرة'],
+ 4:['حريق في محيط المدرسة دون امتداده إليها','أمطار غزيرة','عواصف رعدية وصواعق','رياح شديدة','تصدعات إنشائية مقلقة','التماس كهربائي','دخول شخص غير مصرح له','فقدان طالبة','إصابة جسدية خطيرة','إغماء غير مفسر','انتشار حالات مرضية معدية','وجود ثعابين أو عقارب','انسداد مخارج الطوارئ','تعطل أنظمة إنذار الحريق'],
+ 3:['عاصفة ترابية','ارتفاع شديد في درجات الحرارة','تجمع مياه في الساحات','انقطاع التيار الكهربائي','انقطاع المياه','مشاجرة طلابية','ازدحام عند البوابات','سقوط أثاث أو تجهيزات','تسرب مياه داخل المبنى','اشتباه في تلوث الأغذية','أعمال حفر بالقرب من المدرسة','وجود حيوانات ضالة','تعطل كاميرات المراقبة','تعطل أجهزة الاتصال','التنمر المدرسي والإلكتروني'],
+ 2:['انزلاق أو تعثر بسيط','تعطل جزئي في التكييف','تلف الأثاث المدرسي','ضعف الإضاءة','ملاحظات النظافة العامة','انتشار الحشرات','عوائق بسيطة في الممرات','أعطال تقنية غير مؤثرة على السلامة','ملاحظات الصيانة العامة']};
+const HZ=[];let hn=0;[5,4,3,2].forEach(l=>RG[l].forEach(t=>HZ.push({code:'R'+String(++hn).padStart(3,'0'),t,l})));
+HZ.push({code:'SOS',t:'نداء استغاثة (SOS)',l:5});
+const HZM=Object.fromEntries(HZ.map(h=>[h.code,h]));
+const HEALTH=new Set(['R011','R012','R015','R025','R026','R027']);
+const RESP=['إخلاء خارجي','إخلاء داخلي','إيواء وحماية','تدخل موضعي'];
+const CANCEL=['بلاغ مكرر','إنذار خاطئ','تم التحقق ولا يوجد خطر','إدخال بالخطأ'];
+const ST={new:'جديد · بلاغ أولي',verify:'قيد التحقق',active:'نشط · مؤكد',handle:'قيد المعالجة',watch:'تحت المراقبة',closed:'مغلق ✓',cancel:'ملغى'};
+const NEXT={new:['verify','بدء التحقق'],active:['handle','مباشرة المعالجة'],handle:['watch','تحت المراقبة']};
+/* ---------- roles (from the school's list) ---------- */
+const POS={
+ principal:{t:'مديرة المدرسة',n:'شمعة أبو عقيل',crit:1,close:1},
+ vp1:{t:'وكيلة المدرسة',n:'سكبة مدخلي',crit:1,close:1},
+ vp2:{t:'وكيلة المدرسة',n:'مصباح مكرمي',crit:1,close:1},
+ coord:{t:'منسقة الأمن والسلامة',n:'زهراء علي ماطر مدخلي',crit:1,close:1},
+ activity:{t:'رائدة النشاط',n:'أريج علوش',crit:1,close:0},
+ counsel:{t:'المرشدة الطلابية',n:'أفراح شعبي',crit:1,close:0},
+ staff:{t:'منسوبة المدرسة',n:'',crit:0,close:0},
+ sysadmin:{t:'مدير النظام',n:'',crit:0,close:0},
+ viewer:{t:'اطلاع فقط',n:'',crit:0,close:0,ro:1}};
+const OFFICIAL=k=>POS[k]&&POS[k].crit;
+$('#roleT').innerHTML=['principal','vp1','vp2','coord','activity','counsel','staff'].map(k=>{const p=POS[k];return `<tr><td data-l="المنصب"><b>${p.t}</b></td><td data-l="الاسم">${p.n||'كل المنسوبات'}</td><td data-l="بلاغ عادي" class="yes">✓</td><td data-l="بلاغ خطير/حرج" class="${p.crit?'yes':'nop'}">${p.crit?'✓':'—'}</td><td data-l="إدارة وإغلاق" class="${p.close?'yes':'nop'}">${p.close?'✓':'—'}</td></tr>`}).join('');
+
+/* ---------- sound + voice ---------- */
+let ac=null,master=null,armed=false,tts=null;
+const ctx=()=>{try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const k=ac.createDynamicsCompressor();k.threshold.value=-18;k.ratio.value=8;master=ac.createGain();master.gain.value=1.6;master.connect(k).connect(ac.destination)}if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac};
+function tone(f,d=.18,type='sine',v=.5,delay=0,f2){if(!armed)return;const a=ctx();if(!a)return;const t=a.currentTime+delay;
+ [1,2.01].forEach((m,j)=>{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f*m,t);if(f2)o.frequency.linearRampToValueAtTime(f2*m,t+d);const vv=j?v*.25:v;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vv,t+.012);g.gain.setValueAtTime(vv,t+Math.max(.02,d-.06));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.05)})}
+function say(txt,delay=0){if(!armed)return;setTimeout(()=>{
+ const fb=()=>{try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='ar-SA';u.rate=.95;const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith('ar'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
+ if(tts){tts.speak(txt,{language:'ar'}).catch(fb)}else fb()},delay)}
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const SND={
+ 5:()=>{for(let i=0;i<6;i++)tone(i%2?770:960,.24,'square',.6,i*.25);vib([400,150,400,150,400])},
+ 4:()=>{[880,1040,1240].forEach((f,i)=>tone(f,.18,'square',.55,i*.22));vib([250,120,250,120,250])},
+ 3:()=>{tone(1320,.14,'square',.5);tone(1320,.14,'square',.5,.24);vib([180,120,180])},
+ 2:()=>{tone(1760,.1,'square',.4);vib(120)},
+ 1:()=>tone(660,.7,'sine',.45),
+ click:()=>tone(1800,.05,'square',.3),
+ ack:()=>{tone(1100,.09,'triangle',.45);tone(1100,.09,'triangle',.45,.13)}};
+const VD={5:1500,4:700,3:500};
+const VOICE={5:loc=>`تنبيه طارئ. توجد حالة خطر في ${loc}. يرجى اتباع تعليمات فريق الطوارئ.`,4:loc=>`تنبيه عاجل لفريق الأمن والسلامة. يرجى مباشرة الحالة في ${loc}.`,3:loc=>`تنبيه. حالة تحتاج معالجة في ${loc}.`};
+const END='تم اعتماد انتهاء الحالة. يرجى الالتزام بتعليمات إدارة المدرسة.';
+const evacSnd=()=>{for(let c=0;c<2;c++)for(let k=0;k<3;k++)tone(1000,.5,'square',.6,c*4.5+k,1100);vib([500,500,500,500,500,1500]);say('تنبيه. إخلاء. توجّهن بهدوء إلى أقرب مخرج ثم إلى نقطة التجمّع.',3050)};
+
+/* ---------- plan data ---------- */
+const cor=[{id:'kL',n:'الممر الغربي',x:210,y:152,w:70,h:653,t:'cor'},{id:'kT',n:'الممر الشمالي',x:280,y:272,w:742,h:41,t:'cor'},{id:'kR',n:'الممر الشرقي',x:955,y:313,w:67,h:370,t:'cor'},{id:'kB',n:'الممر الجنوبي',x:280,y:638,w:742,h:45,t:'cor'}];
+const ring=(c,yard,ent)=>[...cor.map(z=>({...z})),yard,
+ {id:'wc',n:'دورة مياه طالبات',d:'دورة مياه|طالبات',x:35,y:152,w:175,h:113,t:'wc'},
+ {id:'c1',n:`فصل ${c[0]}`,x:35,y:265,w:175,h:113,t:'cls'},{id:'c2',n:`فصل ${c[1]}`,x:35,y:378,w:175,h:130,t:'cls'},
+ {id:'c3',n:`فصل ${c[2]}`,x:35,y:508,w:175,h:127,t:'cls'},{id:'lab',n:'معمل العلوم',x:35,y:635,w:175,h:170,t:'lab'},
+ {id:'c4',n:`فصل ${c[3]}`,x:280,y:165,w:242,h:107,t:'cls'},{id:'c5',n:`فصل ${c[4]}`,x:522,y:165,w:238,h:107,t:'cls'},
+ {id:'elv',n:'المصعد',x:760,y:165,w:125,h:107,t:'elv'},{id:'home',n:'حجرة الاقتصاد المنزلي',d:'حجرة الاقتصاد|المنزلي',x:885,y:165,w:225,h:107,t:'lab'},
+ {id:'can',n:'المقصف',x:1022,y:315,w:156,h:87,t:'can'},{id:'adm',n:'الإدارة',x:1022,y:402,w:156,h:96,t:'adm',aid:1},
+ {id:'adm2',n:'غرفة الإداريات',d:'غرفة|الإداريات',x:1022,y:498,w:156,h:100,t:'adm'},{id:'kit',n:'المطبخ',x:1022,y:598,w:156,h:87,t:'kit'},
+ {id:'c6',n:`فصل ${c[5]}`,x:280,y:683,w:160,h:117,t:'cls'},{id:'c7',n:`فصل ${c[6]}`,x:440,y:683,w:175,h:117,t:'cls'},ent,
+ {id:'tch',n:'غرفة المعلمات',x:780,y:683,w:187,h:117,t:'adm'},
+ {id:'wc2',n:'دورات مياه المعلمات والإداريات',d:'دورات مياه|المعلمات والإداريات',x:967,y:735,w:191,h:65,t:'wc'}];
+const ringRoutes=[[[600,292],[245,292],[245,140]],[[245,700],[245,140]],[[930,292],[1140,292],[1140,175]],[[988,330],[988,708],[1075,708]],[[300,660],[700,660],[700,830]]];
+const parks=[0,1,2,3,4].map(i=>({id:'p'+(i+1),n:`مواقف سيارات أولياء الأمور ${i+1}`,d:'مواقف سيارات|أولياء الأمور',x:85+i*218,y:752,w:190,h:96,t:'park'}));
+const F=[
+ {id:'out',p:'Y',n:'الفناء الخارجي',zones:[
+  {id:'oy',n:'الفناء الخارجي',x:60,y:110,w:1120,h:605,t:'out',lbl:[200,180]},
+  {id:'bld',n:'مبنى المدرسة',d:'مبنى المدرسة|اضغطي للدخول إلى الأدوار',x:330,y:150,w:560,h:330,t:'bld',go:'f1'},
+  {id:'wait',n:'منطقة انتظار الانصراف',d:'منطقة انتظار|الانصراف',x:300,y:548,w:200,h:96,t:'wait'},
+  {id:'grd',n:'غرفة الحارس',x:520,y:612,w:130,h:82,t:'grd',aid:1},
+  {id:'gate',n:'البوابة الرئيسية',x:660,y:696,w:150,h:40,t:'gate'},
+  {id:'asm',n:'نقطة التجمّع',x:880,y:540,w:230,h:132,t:'asm'},
+  {id:'cd',n:'بوابة الدفاع المدني',d:'بوابة|الدفاع المدني',x:1150,y:250,w:58,h:145,t:'gate'},...parks],
+  routes:[[[325,250],[285,250],[285,515],[995,515],[995,540]],[[895,250],[995,250],[995,540]],[[610,490],[610,515]]],
+  exits:[[610,494,'مخرج المبنى']],ext:[[1092,560]],extra:'<text x="1010" y="742" text-anchor="middle" font-size="15" style="fill:var(--mute)">خارج السور</text>'},
+ {id:'f1',p:'F1',n:'الدور الأول',zones:ring([1,2,3,4,5,6,7],{id:'yard',n:'الساحة الداخلية',x:292,y:313,w:663,h:325,t:'yard'},{id:'ent',n:'المدخل الرئيسي',x:615,y:683,w:165,h:117,t:'ent'}),
+  routes:ringRoutes,exits:[[245,128,'مخرج'],[1150,158,'مخرج'],[1140,712,'مخرج'],[150,782,'مخرج'],[700,842,'مخرج رئيسي']]},
+ {id:'f2',p:'F2',n:'الدور الثاني',zones:ring([8,9,10,11,12,13,14],{id:'yard',n:'فراغ الساحة الداخلية',x:292,y:313,w:663,h:325,t:'void'},{id:'ent',n:'البهو العلوي',x:615,y:683,w:165,h:117,t:'ent'}),
+  routes:ringRoutes,exits:[[245,128,'درج طوارئ'],[1150,158,'درج طوارئ'],[1140,712,'درج طوارئ'],[150,782,'درج طوارئ'],[700,842,'درج طوارئ']]}];
+
+/* ---------- build SVG layers ---------- */
+const zmap={};let view='radar',cur='f1',d3=false,sel=null,train=true;
+const ext=(x,y)=>`<g class="eq eq-ext" transform="translate(${x} ${y})"><rect x="-6" y="-10" width="12" height="21" rx="5" fill="#C72E39"/><rect x="-3" y="-15" width="6" height="5" fill="#C72E39"/><path d="M3-13h6v5" stroke="#C72E39" stroke-width="2.5" fill="none"/></g>`;
+const alm=(x,y)=>`<g class="eq eq-alm" transform="translate(${x} ${y})"><circle r="10" fill="#fff" stroke="#C72E39" stroke-width="3"/><circle r="4.5" fill="#C72E39"/></g>`;
+const aid=(x,y)=>`<g class="eq" transform="translate(${x} ${y})"><circle r="12" fill="#C72E39"/><path d="M-6 0h12M0-6v12" stroke="#fff" stroke-width="3.5"/></g>`;
+const exitB=(x,y,l)=>{const w=l.length*11+40;return `<g class="ex" transform="translate(${x} ${y})"><rect x="${-w/2}" y="-17" width="${w}" height="34" rx="7" fill="#0f6e42"/><g transform="translate(${w/2-18} 0)" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"><circle cx="0" cy="-8" r="2.6" fill="#fff"/><path d="M0-4l-2 7 5 5M-2 3l-5 5M-1-2l6 2M-1-2l-6 3"/></g><text x="-8" y="6" text-anchor="middle" font-size="15" style="fill:#fff">${l}</text></g>`};
+const lines=z=>{const P=(z.d||z.n).split('|'),cx=z.x+z.w/2,cy=z.y+z.h/2,fs=z.t==='cor'?0:(['out','yard','void'].includes(z.t)?30:z.w<130?16:19);
+ if(!fs)return '';const [lx,ly]=z.lbl||[cx,cy];return `<text x="${lx}" y="${ly-(P.length-1)*fs*.62+fs*.35}" text-anchor="middle" font-size="${fs}">${P.map((s,i)=>`<tspan x="${lx}" dy="${i?fs*1.25:0}" ${i?`font-size="${fs*.75}" font-weight="600"`:''}>${s}</tspan>`).join('')}</text>`};
+const lay=$('#layers');
+F.forEach((fl,fi)=>{
+ let eq='';
+ const zs=fl.zones.map((z,i)=>{z.fl=fl;z.k=fl.id+':'+z.id;z.code=`${fl.p}-${String(i+1).padStart(2,'0')}`;zmap[z.k]=z;
+  if(['cls','lab','adm','kit','can','grd'].includes(z.t))eq+=ext(z.x+z.w-18,z.y+22);
+  if(['cls','lab','adm'].includes(z.t))eq+=alm(z.x+18,z.y+z.h-18);
+  if(z.aid)eq+=aid(z.x+20,z.y+22);
+  return `<g class="z t-${z.t}" data-k="${z.k}" ${z.t!=='void'?`tabindex="0" role="button" aria-label="${z.n}"`:''}><rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="7"/>${lines(z)}</g>`}).join('');
+ (fl.ext||[]).forEach(p=>eq+=ext(...p));
+ const rts=fl.routes.map(r=>`<path class="route" d="M${r.map(p=>p.join(' ')).join(' L')}"/>`).join('');
+ const d=document.createElement('div');d.className='layer';d.style.setProperty('--i',fi);
+ d.innerHTML=`<span class="ltag">${fl.n}</span><svg viewBox="20 90 1200 790" role="img" aria-label="مخطط ${fl.n}"><rect class="bgp" x="22" y="92" width="1196" height="786" rx="18"/>${zs}${fl.extra||''}${rts}${eq}${fl.exits.map(e=>exitB(...e)).join('')}<g transform="translate(1185 150)"><path d="M0-26l12 30-12-8-12 8z" fill="#0f6e42"/><text y="22" text-anchor="middle" font-size="16">N</text></g><g class="pins"></g><g class="ppl"></g></svg>`;
+ lay.appendChild(d);fl.el=d;
+});
+$('#legend').innerHTML=[5,4,3,2,1,0].map(l=>`<span>${ico(l)}${lvTxt(l)}</span>`).join('');
+
+/* ---------- state & store (Firebase, or local demo when not configured) ---------- */
+let fb=null,auth=null,fs=null,me=null,online=false,demo=true,demoPos='coord';
+let ident={kind:null,pos:'viewer',name:''};
+let alerts=[],acks={},ackPos={},unsubs=[];const seen=new Set(),prevSt={},repCount={};let loaded=false;const t0=Date.now();
+const OFFKEYS=['principal','vp1','vp2','coord','activity','counsel'];
+const roleOf=uid=>ackPos[uid]||null;
+const myPos=()=>demo?demoPos:ident.pos;
+const P=()=>POS[myPos()]||POS.viewer;
+const live=a=>!['closed','cancel'].includes(a.st);
+const loc=z=>`${z.n}، ${z.fl.n}`;
+const ackedBy=(a,uid)=>!!(acks[uid]&&acks[uid][a.id]);
+const tm=ms=>new Date(ms).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});
+const whoP=(pos,name)=>pos&&OFFKEYS.includes(pos)?`${POS[pos].t} · ${POS[pos].n}`:`منسوبة${name?' · '+name:''}`;
+function clean(id,d){ /* shared data is untrusted: validate */
+ if(!d||typeof d!=='object')return null;const h=HZM[d.code],z=zmap[d.z];if(!h||!z)return null;
+ const l=+d.l;if(![2,3,4,5].includes(l))return null;const byPos=OFFKEYS.includes(d.byPos)?d.byPos:'staff';if(l>3&&byPos==='staff')return null;
+ return {id,h,z,l,st:ST[d.st]?d.st:'new',by:String(d.by||''),byPos,byName:String(d.byName||'').slice(0,40),at:+d.at||0,tr:!!d.tr,resp:RESP.includes(d.resp)?d.resp:'',why:CANCEL.includes(d.why)?d.why:'',
+  hist:Array.isArray(d.hist)?d.hist.slice(-20).filter(x=>x&&ST[x.s]).map(x=>({s:x.s,p:OFFKEYS.includes(x.p)?x.p:'staff',n:String(x.n||'').slice(0,40),at:+x.at||0})):[]}}
+let localA=[];
+const store={
+ async add(h,z){const now=Date.now(),pos=myPos(),nm=ident.name||'',body={code:h.code,l:h.l,z:z.k,st:'new',by:me||'demo',byPos:OFFKEYS.includes(pos)?pos:'staff',byName:nm,at:now,tr:train,hist:[{s:'new',p:OFFKEYS.includes(pos)?pos:'staff',n:nm,at:now}]};
+  if(demo){localA.unshift({...body,_id:'d'+now});onAlerts();return}
+  await fb.addDoc(fb.collection(fs,'alerts'),body)},
+ async upd(a,patch){const pos=myPos(),hist=[...a.hist,{s:patch.st||a.st,p:OFFKEYS.includes(pos)?pos:'staff',n:ident.name||'',at:Date.now()}].slice(-20),p={...patch,hist,upd:Date.now()};
+  if(demo){const x=localA.find(q=>q._id===a.id);Object.assign(x,p);onAlerts();return}
+  await fb.updateDoc(fb.doc(fs,'alerts',a.id),p)},
+ async ack(a){const uid=me||'demo',prev=acks[uid]||{},keep=Object.entries(prev).sort((x,y)=>y[1]-x[1]).slice(0,150),m={...Object.fromEntries(keep),[a.id]:Date.now()};acks[uid]=m;
+  if(demo||!me){renderAll();return}
+  await fb.setDoc(fb.doc(fs,'acks',me),{m,pos:OFFKEYS.includes(myPos())?myPos():'staff'})}};
+function onAlerts(){ /* demo */
+ alerts=localA.map(d=>clean(d._id,d)).filter(Boolean);detect();renderAll()}
+const fail=(e)=>{const c=e&&e.code||'';toast(0,'تعذّر الحفظ',c.includes('permission')?'صلاحية حسابك لا تسمح بهذه العملية.':c.includes('resource-exhausted')?'تجاوزت المنصة الحد اليومي المجاني. حاولي لاحقاً.':'تحقّقي من الاتصال وأعيدي المحاولة.',false,6000)};
+
+/* ---------- alarm detection: new alerts and closures arrive on every open device ---------- */
+let ovA=null;
+function detect(){
+ alerts.forEach(a=>{
+  if(!seen.has(a.id)){seen.add(a.id);prevSt[a.id]=a.st;
+   const fresh=a.at>t0-5000&&Date.now()-a.at<120000;
+   if(fresh&&live(a))announce(a);return}
+  if(prevSt[a.id]!==a.st){const was=prevSt[a.id];prevSt[a.id]=a.st;
+   if(a.st==='closed'){if(a.l>=4){SND[1]();say(END,700)}toast(1,'تم اعتماد انتهاء الحالة',`${esc(a.h.t)} · ${esc(loc(a.z))}`,a.tr,4500);if(ovA&&ovA.id===a.id)hideOv()}
+   else if(a.st==='cancel'){toast(0,'أُلغي البلاغ',`${esc(a.h.t)} · ${a.why}`,a.tr,4000);if(ovA&&ovA.id===a.id)hideOv()}
+   else if(a.st==='active'&&was!=='active'){toast(a.l,`بلاغ مؤكد · ${a.resp}`,`${esc(a.h.t)} · ${esc(loc(a.z))}`,a.tr);if(a.resp==='إخلاء خارجي')runEvac(a.z.fl.id==='out'?'f1':a.z.fl.id,a.tr)}}
+ })}
+function announce(a){
+ const off=OFFICIAL(myPos());
+ if(!demo&&a.by===me){if(a.l>=4&&!ackedBy(a,me))store.ack(a).catch(()=>{});return}
+ if(a.l>=4||off)SND[a.l]();
+ if(VOICE[a.l]&&(a.l>=4||off))say(VOICE[a.l](loc(a.z)),VD[a.l]);
+ toast(a.l,`${lvTxt(a.l)} · ${esc(a.h.t)}`,`${a.h.code} · ${esc(loc(a.z))} · بلاغ أولي${HEALTH.has(a.h.code)?' · يُعرض على المرشدة الطلابية':''}`,a.tr);
+ if(a.l>=4&&!ackedBy(a,me||'demo'))showOv(a);
+}
+function showOv(a){ovA=a;const o=$('#ov');o.style.setProperty('--c',L[a.l].c);$('#ovI').innerHTML=icw(a.l);
+ $('#ovT').innerHTML=`${lvTxt(a.l)} · ${esc(a.h.t)} ${a.tr?'<i>تدريب</i>':''}`;$('#ovP').textContent=`${loc(a.z)} · ${tm(a.at)}`;o.classList.add('show');$('#ovAck').focus()}
+function hideOv(){$('#ov').classList.remove('show');ovA=null}
+$('#ovAck').addEventListener('click',()=>{const a=ovA;hideOv();if(a){SND.ack();store.ack(a).catch(fail)}});
+$('#ovGo').addEventListener('click',()=>{const a=ovA;hideOv();if(a)focusZone(a.z)});
+/* repeat until acknowledged on this device (critical: until ack; high: two repeats) */
+setInterval(()=>{const uid=me||'demo';alerts.filter(a=>live(a)&&a.l>=4&&!ackedBy(a,uid)&&Date.now()-a.at<1800000&&seen.has(a.id)&&a.at>t0-5000).forEach(a=>{
+ repCount[a.id]=(repCount[a.id]||0)+1;if(a.l===4&&repCount[a.id]>2)return;SND[a.l]();if(!ovA)showOv(a)})},demo?8000:15000);
+
+/* ---------- rendering ---------- */
+function toast(l,title,body,tr,ms=7000){const t=document.createElement('div');t.className='toast';t.style.setProperty('--c',L[l].c);t.innerHTML=`<b>${ico(l)}${title}${tr?'<i>تدريب</i>':''}</b><span>${body}</span>`;$('#toasts').prepend(t);[...$('#toasts').children].slice(3).forEach(x=>x.remove());setTimeout(()=>t.remove(),ms)}
+const ESC=()=>demo?20000:300000;
+const closerAcked=a=>Object.entries(acks).some(([u,m])=>m&&m[a.id]&&POS[roleOf(u)]&&POS[roleOf(u)].close)||(demo&&ackedBy(a,'demo')&&P().close);
+function threat(){const lv=alerts.filter(live);if(!online&&!demo)return {l:0,n:lv.length,s:0};
+ const s=lv.reduce((t,a)=>t+({5:10,4:5,3:2,2:1})[a.l],0),byCount=s>=10?5:s>=5?4:s>=3?3:s>=1?2:1,top=Math.max(1,...lv.map(a=>a.l));return {l:Math.max(top,byCount),n:lv.length,s}}
+function resolveNames(){}
+function renderAll(){
+ const th=threat(),lv=alerts.filter(live);
+ document.documentElement.style.setProperty('--rc',L[th.l].c);
+ $('#status').innerHTML=`<span class="big" style="--c:${L[th.l].c}">${icw(th.l)}${lvTxt(th.l)}</span><small>${th.l===0?'انقطاع الاتصال — البيانات قد تكون قديمة':th.l===1?'لا مخاطر نشطة مرصودة':`${lv.length} بلاغ نشط`}<br>آخر تحديث ${new Date().toLocaleTimeString('ar-SA')}</small>`;
+ const acked=alerts.filter(a=>a.l>=4),uid=me||'demo',ar=acked.length?Math.round(100*acked.filter(a=>Object.values(acks).some(m=>m&&m[a.id])).length/acked.length):100;
+ $('#stats').innerHTML=[5,4,3,2].map(l=>`<span class="st">${ico(l)}${L[l].n} <b>${lv.filter(a=>a.l===l).length}</b></span>`).join('')+`<span class="st">تأكيد الاستلام <b>${ar}%</b></span>`;
+ /* map tint + pins */
+ F.forEach(f=>{f.el.querySelector('.pins').innerHTML='';let alarm=false;f.zones.forEach(z=>{if(!z.el)return;const zl=lv.filter(a=>a.z===z);const top=Math.max(0,...zl.map(a=>a.l));
+  if(top){z.el.dataset.lv=top;if(top===5)alarm=true}else delete z.el.dataset.lv;
+  zl.forEach((a,k)=>{const x=z.x+z.w-16-k*26,y=z.y+16;f.el.querySelector('.pins').insertAdjacentHTML('beforeend',`<g class="pin">${reduce||a.l<4?'':`<circle class="pring" cx="${x}" cy="${y}" r="10" fill="${L[a.l].c}"/>`}<circle cx="${x}" cy="${y}" r="11" fill="${L[a.l].c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" style="fill:#fff">${a.l}</text></g>`)})});f.el.classList.toggle('alarm',alarm)});
+ renderRadar(th,lv);renderLog();renderAcct();if(sel)renderForm(sel,true);
+}
+function act(a){const p=P(),b=(x,t)=>`<button data-a="${x}">${t}</button>`;let h='';const uid=me||'demo';
+ if(live(a)&&!ackedBy(a,uid))h+=b('ack','تأكيد الاستلام');
+ if(p.close&&live(a)){
+  if(NEXT[a.st])h+=b(NEXT[a.st][0],NEXT[a.st][1]);
+  if(a.st==='verify')h+=`<select data-s="resp" aria-label="نوع الاستجابة">${RESP.map(x=>`<option>${x}</option>`).join('')}</select>${b('activate','تأكيد وتفعيل')}`;
+  if(a.st==='watch')h+=b('close','اعتماد الإغلاق');
+  if(['new','verify'].includes(a.st))h+=`<select data-s="why" aria-label="سبب الإلغاء">${CANCEL.map(x=>`<option>${x}</option>`).join('')}</select>${b('cancel','إلغاء')}`}
+ return h?`<div class="act">${h}</div>`:''}
+function renderLog(){
+ $('#log').innerHTML=alerts.length?alerts.map(a=>{const c=live(a)?L[a.l].c:L[1].c,late=live(a)&&a.l>=4&&a.st==='new'&&Date.now()-a.at>ESC()&&!closerAcked(a);
+  const nAck=Object.values(acks).filter(m=>m&&m[a.id]).length,last=a.hist[a.hist.length-1];
+  return `<li class="${live(a)?'':'fin'}" data-id="${esc(a.id)}" style="--c:${c}">${ico(live(a)?a.l:1)}<div><b>${esc(a.h.t)}</b>${a.tr?'<span class="chip tr">تدريب</span>':''}${late?'<span class="chip esc">بانتظار استلام المسؤولات</span>':''}
+  <small>${a.h.code} · ${lvTxt(a.l)} · ${esc(a.z.n)} · ${esc(a.z.fl.n)} · ${tm(a.at)}</small>
+  <small>أبلغت: ${esc(whoP(a.byPos,a.byName))} · أكّد الاستلام: ${nAck}</small>
+  <small><b>${ST[a.st]}</b>${a.resp?' · الاستجابة: '+a.resp:''}${a.why?' · السبب: '+a.why:''}${last&&a.st!=='new'?` · بواسطة ${esc(whoP(last.p,last.n))}`:''}</small></div>${act(a)}</li>`}).join(''):`<li style="--c:var(--l1)">${ico(1)}<div>لا بلاغات بعد.</div></li>`}
+$('#log').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const li=b.closest('li'),a=alerts.find(q=>q.id===li.dataset.id);if(!a)return;const x=b.dataset.a,p=P();
+ b.disabled=true;let pr;
+ if(x==='ack'){SND.ack();pr=store.ack(a)}
+ else if(!p.close){toast(0,'غير مسموح','الإدارة والإغلاق للمديرة والوكيلتين ومنسقة الأمن والسلامة فقط.');return}
+ else if(x==='activate')pr=store.upd(a,{st:'active',resp:li.querySelector('[data-s=resp]').value});
+ else if(x==='close')pr=store.upd(a,{st:'closed',closedAt:Date.now()});
+ else if(x==='cancel')pr=store.upd(a,{st:'cancel',why:li.querySelector('[data-s=why]').value});
+ else pr=store.upd(a,{st:x});
+ SND.click();pr&&pr.catch(fail).finally(()=>{b.disabled=false})});
+
+/* ---------- radar screen ---------- */
+const RC=400,RINGS={f2:[70,170],f1:[180,280],out:[290,380]},PC=[620,480];
+const rs=$('#rsvg');
+rs.innerHTML=`<defs><radialGradient id="rbg"><stop offset="0" stop-color="var(--rc)" stop-opacity=".22"/><stop offset="1" stop-color="var(--rc)" stop-opacity="0"/></radialGradient>
+ <linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--rc)" stop-opacity="0"/><stop offset="1" stop-color="var(--rc)" stop-opacity=".55"/></linearGradient></defs>
+ <circle cx="400" cy="400" r="392" fill="#041011" stroke="var(--rc)" stroke-width="3"/>
+ <circle cx="400" cy="400" r="380" fill="url(#rbg)"/>
+ ${[[380,'الفناء الخارجي'],[280,'الدور الأول'],[170,'الدور الثاني']].map(([r,t])=>`<circle cx="400" cy="400" r="${r}" fill="none" stroke="var(--rc)" stroke-opacity=".45" stroke-width="1.5"/><text x="400" y="${400-r+30}" text-anchor="middle" font-size="24">${t}</text>`).join('')}
+ <circle cx="400" cy="400" r="60" fill="none" stroke="var(--rc)" stroke-opacity=".45"/>
+ ${[0,45,90,135].map(d=>`<line x1="${400-392*Math.cos(d*Math.PI/180)}" y1="${400-392*Math.sin(d*Math.PI/180)}" x2="${400+392*Math.cos(d*Math.PI/180)}" y2="${400+392*Math.sin(d*Math.PI/180)}" stroke="var(--rc)" stroke-opacity=".2"/>`).join('')}
+ ${[['ش',400,44],['ج',400,778],['ق',770,410],['غ',30,410]].map(([t,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="28" style="fill:var(--rc)">${t}</text>`).join('')}
+ <g id="sweep"><path d="M400 400 L792 400 A392 392 0 0 0 677 123 Z" fill="url(#sw)"/><line x1="400" y1="400" x2="792" y2="400" stroke="var(--rc)" stroke-width="2.5"/></g>
+ <g id="blips"></g>
+ <text id="rnum" x="400" y="418" text-anchor="middle" font-size="64" style="fill:#fff;font-weight:900">0</text>
+ <text x="400" y="452" text-anchor="middle" font-size="22">بلاغ نشط</text>`;
+function polar(z){const cx=z.x+z.w/2,cy=z.y+z.h/2,dx=cx-PC[0],dy=cy-PC[1],ang=Math.atan2(dy,dx),dist=Math.min(1,Math.hypot(dx/600,dy/400)),[r0,r1]=RINGS[z.fl.id];return {ang,r:r0+(r1-r0)*(.25+.7*dist)}}
+let blipEls=[];
+function renderRadar(th,lv){
+ const rad=$('#radar');rad.classList.toggle('hot',th.l>=3);
+ $('#rnum').textContent=lv.length;
+ $('#rstate').innerHTML=`<b>${icw(th.l)}${th.l===0?'غير معروف':th.l===1?'الوضع طبيعي':lvTxt(th.l)}</b><span>${th.l===0?'انقطاع الاتصال — لا يُعرض الأخضر':th.l===1?'لا مخاطر نشطة مرصودة':`${lv.length} بلاغ نشط · مؤشر الخطورة ${th.s} (يجمع عدد البلاغات ودرجتها)`}</span>`;
+ const g=$('#blips'),cnt={};
+ g.innerHTML=lv.map(a=>{const p=polar(a.z),k=cnt[a.z.k]=(cnt[a.z.k]||0)+1,ang=p.ang+(k-1)*.07,x=400+p.r*Math.cos(ang),y=400+p.r*Math.sin(ang),r=a.l>=5?22:a.l>=4?19:15;
+  return `<g class="blip" data-ang="${ang}" data-id="${esc(a.id)}"><circle cx="${x}" cy="${y}" r="${r*2.2}" fill="${L[a.l].c}" opacity=".25"/><circle cx="${x}" cy="${y}" r="${r}" fill="${L[a.l].c}" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" style="fill:#fff">${a.l}</text></g>`}).join('');
+ blipEls=[...g.querySelectorAll('.blip')].map(el=>({el,ang:+el.dataset.ang}));
+ $('#rlist').innerHTML=lv.length?[...lv].sort((a,b)=>b.l-a.l||b.at-a.at).map(a=>`<li><button data-k="${a.z.k}" style="--c:${L[a.l].c}">${ico(a.l)}<span>${esc(a.h.t)}${a.tr?' · تدريب':''}</span><small>${esc(loc(a.z))} · ${ST[a.st]} · ${tm(a.at)}</small></button></li>`).join(''):`<li><button style="--c:var(--l1)">${ico(1)}<span>لا بلاغات نشطة</span><small>الرادار يراقب الأدوار والفناء</small></button></li>`;
+}
+$('#rlist').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)focusZone(zmap[b.dataset.k])});
+let sa=0,lastT=performance.now();
+function spin(t){const dt=t-lastT;lastT=t;if(view==='radar'&&!reduce){sa=(sa+dt/4000*2*Math.PI)%(2*Math.PI);$('#sweep').setAttribute('transform',`rotate(${sa*180/Math.PI} 400 400)`);
+ blipEls.forEach(b=>{let d=(sa-b.ang)%(2*Math.PI);if(d<0)d+=2*Math.PI;b.el.style.opacity=Math.max(.45,1-d/(Math.PI*1.2)).toFixed(2)})}requestAnimationFrame(spin)}
+requestAnimationFrame(spin);
+$('#fs').addEventListener('click',()=>{const r=$('#radar');try{(document.fullscreenElement?document.exitFullscreen():r.requestFullscreen()).catch(()=>{})}catch(e){}});
+document.querySelector('.rbtns [data-go]').addEventListener('click',()=>setView('f1'));
+
+/* ---------- views ---------- */
+const tabs=$('#tabs');
+tabs.innerHTML=`<button data-f="radar">شاشة الرادار</button>`+[...F].reverse().map(f=>`<button data-f="${f.id}">${f.n}</button>`).join('')+`<button data-f="3d">المجسّم</button>`;
+function setView(v,quiet){view=v;d3=v==='3d';if(F.some(f=>f.id===v))cur=v;
+ const s=$('#stage');s.classList.toggle('rv',v==='radar');s.classList.toggle('d3',d3);F.forEach(f=>f.el.classList.toggle('on',d3||f.id===cur));
+ tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===v));if(!quiet)SND.click()}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.f)});
+F.forEach(f=>f.el.addEventListener('click',()=>{if(d3)setView(f.id)}));
+function focusZone(z){setView(z.fl.id,true);pick(z)}
+
+/* ---------- quick report form with permission gating ---------- */
+const zc=$('#zcard');
+function blank(){zc.innerHTML=`<h2>الإبلاغ السريع</h2><p class="mute" style="margin:0">افتحي أحد الأدوار أو الفناء واختاري الموقع. لكل غرفة وممر وموقف رمز QR يُلصق عليه.</p>`}
+function pick(z){if(z.go){setView(z.go);return}
+ document.querySelectorAll('.z.sel').forEach(g=>g.classList.remove('sel'));z.el&&z.el.classList.add('sel');sel=z;SND.click();renderForm(z);
+ if(innerWidth<980)zc.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
+let lastPos='';
+function renderForm(z,keep){
+ if(keep&&lastPos!==myPos())keep=false;lastPos=myPos();
+ const q=keep&&$('#q')?$('#q').value:'',ql=keep&&$('#ql')?$('#ql').value:'',p=P();
+ const eqs=[['cls','lab','adm','kit','can','grd'].includes(z.t)?'طفاية حريق':'',['cls','lab','adm'].includes(z.t)?'إنذار حريق':'',z.aid?'إسعافات أولية':''].filter(Boolean);
+ if(keep&&$('#hz'))return drawHz(z);
+ zc.innerHTML=`<div class="meta"><div id="qr" aria-label="رمز QR للموقع"></div><div><h2>${z.n}</h2><div class="mute">${z.fl.n}</div><span class="code">${z.code}</span><div class="mute">${eqs.length?'المعدات: '+eqs.join('، '):'لا معدات مسجلة'}</div></div></div>
+ ${p.ro?'<p class="mute">حسابك للاطلاع فقط، ولا يمكنه رفع بلاغات.</p>':`<div class="find"><input id="q" type="search" placeholder="ابحثي في سجل المخاطر أو الرمز" aria-label="بحث في سجل المخاطر" value="${esc(q)}"><select id="ql" aria-label="تصفية حسب المستوى"><option value="">كل المستويات</option>${[5,4,3,2].map(l=>`<option value="${l}" ${ql==l?'selected':''}>${lvTxt(l)}</option>`).join('')}</select></div>
+ <div class="hz" id="hz"></div><button class="sos" id="sos" ${p.crit?'':'disabled'}>SOS · حالة حرجة فورية${p.crit?'':' — للمسؤولات فقط'}</button>`}`;
+ if(!p.ro){drawHz(z);$('#q').addEventListener('input',()=>drawHz(z));$('#ql').addEventListener('change',()=>drawHz(z));
+  $('#hz').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)send(z,HZM[b.dataset.c])});
+  $('#sos').addEventListener('click',()=>send(z,HZM.SOS))}
+ try{if(window.QRCode)new QRCode($('#qr'),{text:location.origin+location.pathname+'#'+z.code,width:84,height:84,correctLevel:QRCode.CorrectLevel.M});else $('#qr').innerHTML=`<svg viewBox="0 0 84 84"><text x="42" y="48" text-anchor="middle" font-size="13" style="fill:#000">${z.code}</text></svg>`}catch(e){}
+}
+function drawHz(z){const q=$('#q').value.trim(),ql=$('#ql').value,p=P();
+ $('#hz').innerHTML=[5,4,3,2].filter(l=>!ql||ql==l).map(l=>{const it=HZ.filter(h=>h.l===l&&h.code!=='SOS'&&(!q||h.t.includes(q)||h.code.toLowerCase().includes(q.toLowerCase())));const lock=l>=4&&!p.crit;
+  return it.length?`<h3>${ico(l)}${lvTxt(l)}${lock?'<span class="lock">🔒 للمسؤولات فقط</span>':''}</h3>${it.map(h=>`<button style="--c:${L[l].c}" data-c="${h.code}" ${lock?'disabled':''}><em>${h.code}</em>${h.t}</button>`).join('')}`:''}).join('')||'<p class="mute">لا نتائج.</p>'}
+let sending=false;
+function send(z,h){if(sending)return;const p=P();
+ if(h.l>=4&&!p.crit){toast(4,'غير مسموح','البلاغ الخطير والحرج يُرفع من حساب إحدى المسؤولات فقط. اختاري بلاغاً عادياً أو أبلغي إحدى المسؤولات فوراً.');return}
+ if(p.ro)return;sending=true;
+ store.add(h,z).then(()=>{if(demo)return;toast(h.l,'أُرسل البلاغ',`${esc(h.t)} · ${esc(loc(z))} — يظهر الآن على كل الأجهزة المفتوحة`,train,3500)}).catch(e=>{fail(e)}).finally(()=>{sending=false})}
+document.querySelectorAll('.z[tabindex]').forEach(g=>{const z=zmap[g.dataset.k];z.el=g;
+ g.addEventListener('click',e=>{if(d3)return;e.stopPropagation();pick(z)});
+ g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!d3)pick(z)}})});
+
+/* ---------- account bar: staff join with school code, officials sign in ---------- */
+function renderAcct(){const p=P(),pos=myPos();
+ const arm=`<button class="arm ${armed?'on':''}" id="arm">${armed?'🔔 التنبيهات الصوتية مفعّلة':'🔕 تفعيل التنبيهات الصوتية'}</button>`;
+ if(!demo&&!ident.kind){
+  $('#acct').innerHTML=`<form id="fStaff" class="lg"><b>دخول المنسوبات</b><input id="sCode" inputmode="numeric" autocomplete="off" placeholder="رمز المدرسة" aria-label="رمز المدرسة" required><input id="sName" placeholder="الاسم" aria-label="الاسم" maxlength="40" required><button>دخول</button></form>
+  <form id="fOff" class="lg"><b>دخول المسؤولات</b><input id="oEmail" type="email" dir="ltr" placeholder="البريد الإلكتروني" aria-label="البريد الإلكتروني" required><input id="oPw" type="password" dir="ltr" placeholder="كلمة المرور" aria-label="كلمة المرور" required><button>دخول</button></form>`;
+  $('#fStaff').addEventListener('submit',e=>{e.preventDefault();staffJoin($('#sCode').value.trim(),$('#sName').value.trim(),e.submitter)});
+  $('#fOff').addEventListener('submit',e=>{e.preventDefault();officialIn($('#oEmail').value.trim().toLowerCase(),$('#oPw').value,e.submitter)});
+  return}
+ $('#acct').innerHTML=`<span>${demo?'وضع التجربة — لم تُضبط إعدادات Firebase بعد':'حسابك'}:</span><b>${p.t}${p.n?' · '+p.n:(ident.name?' · '+esc(ident.name):'')}</b>
+ <span class="perm"><span class="pill ${p.ro?'no':'ok'}">بلاغ عادي ${p.ro?'✗':'✓'}</span><span class="pill ${p.crit?'ok':'no'}">خطير/حرج ${p.crit?'✓':'✗'}</span><span class="pill ${p.close?'ok':'no'}">إدارة وإغلاق ${p.close?'✓':'✗'}</span></span>
+ ${demo?`<label class="sync">جرّبي كـ <select id="demoPos">${['principal','vp1','vp2','coord','activity','counsel','staff'].map(k=>`<option value="${k}" ${k===pos?'selected':''}>${POS[k].t}${POS[k].n?' · '+POS[k].n:''}</option>`).join('')}</select></label>`:`<span class="sync">${online?ico(1)+' متصل · مزامنة لحظية':ico(0)+' غير متصل'}</span><button id="out">خروج</button>`}${arm}`;
+ const dp=$('#demoPos');if(dp)dp.addEventListener('change',()=>{demoPos=dp.value;renderAll()});
+ const ob=$('#out');if(ob)ob.addEventListener('click',()=>fb.signOut(auth));
+ $('#arm').addEventListener('click',()=>{armed=!armed;if(armed){ctx();SND[2]();say('تم تفعيل التنبيهات على هذا الجهاز.')}else if('speechSynthesis' in window)speechSynthesis.cancel();renderAcct()});
+}
+async function staffJoin(code,name,btn){if(!code||!name)return;btn&&(btn.disabled=true);
+ try{let u=auth.currentUser;if(!u||!u.isAnonymous){u=(await fb.signInAnonymously(auth)).user}
+  await fb.setDoc(fb.doc(fs,'members',u.uid),{k:code,name:name.slice(0,40),at:Date.now()});await identify(u)}
+ catch(e){toast(0,'تعذّر الدخول',String(e&&e.code||'').includes('permission')?'رمز المدرسة غير صحيح.':'تحقّقي من الاتصال وأعيدي المحاولة.',false,5000);try{await fb.signOut(auth)}catch(x){}}
+ finally{btn&&(btn.disabled=false)}}
+async function officialIn(email,pw,btn){btn&&(btn.disabled=true);
+ try{await fb.signInWithEmailAndPassword(auth,email,pw)}catch(e){toast(0,'تعذّر الدخول','البريد أو كلمة المرور غير صحيحة.',false,5000)}finally{btn&&(btn.disabled=false)}}
+
+/* ---------- toggles ---------- */
+[['#tExt','hide-ext'],['#tAlm','hide-alm'],['#tRt','hide-rt']].forEach(([id,cl])=>$(id).addEventListener('click',e=>{const b=e.currentTarget,p=b.getAttribute('aria-pressed')==='true';b.setAttribute('aria-pressed',!p);$('#stage').classList.toggle(cl,p);SND.click()}));
+$('#mode').addEventListener('click',e=>{train=!train;const b=e.currentTarget;b.setAttribute('aria-pressed',train);b.textContent=train?'وضع التدريب':'وضع التشغيل';
+ const m=$('#modeBar');m.classList.toggle('real',!train);m.innerHTML=`<span>${train?'وضع التدريب — البلاغات الجديدة موسومة «تدريب» وليست حالات حقيقية':'وضع التشغيل الفعلي — البلاغات الجديدة تُعامل كحالات حقيقية'}</span>`;SND.click()});
+
+/* ---------- evacuation animation ---------- */
+let drilling=false;
+function runEvac(fid,tr){if(drilling)return;setView(fid,true);drilling=true;
+ const fl=F.find(f=>f.id===fid),el=fl.el,pg=el.querySelector('.ppl'),hud=$('#hud');
+ el.classList.add('drilling');evacSnd();hud.style.display='block';
+ toast(5,'إخلاء خارجي · '+fl.n,'حصر الطالبات في نقطة التجمّع دون نشر الأسماء',tr);
+ const dots=[];el.querySelectorAll('.route').forEach((p,pi)=>{const Ln=p.getTotalLength();for(let k=0;k<7;k++){const c=document.createElementNS(NS,'circle');c.setAttribute('r',8);c.setAttribute('fill','#16834E');c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','2.5');pg.appendChild(c);dots.push({c,p,Ln,off:k*.08+pi*.03})}});
+ const dur=reduce?1500:9000,s0=performance.now(),target=fid==='out'?96:fid==='f1'?142:188;
+ const step=t=>{const k=Math.min(1,(t-s0)/dur);
+  dots.forEach(d=>{const u=Math.max(0,Math.min(1,k*1.5-d.off)),pt=d.p.getPointAtLength(u*d.Ln);d.c.setAttribute('cx',pt.x);d.c.setAttribute('cy',pt.y);d.c.setAttribute('opacity',u>=1?0:1)});
+  const s=Math.round(target*k);hud.innerHTML=`${tr?'تدريب · ':''}زمن الإخلاء <b>${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</b>`;
+  if(k<1)requestAnimationFrame(step);else{el.classList.remove('drilling');pg.innerHTML='';drilling=false;SND[1]();say('اكتمل الإخلاء. يرجى البقاء في نقطة التجمّع حتى انتهاء الحصر.',800);
+   toast(1,'اكتمل الإخلاء',`${fl.n}: ${Math.floor(target/60)}:${String(target%60).padStart(2,'0')} دقيقة (محاكاة)`,tr);setTimeout(()=>hud.style.display='none',5000)}};
+ requestAnimationFrame(step)}
+$('#drill').addEventListener('click',()=>runEvac(F.some(f=>f.id===cur)?cur:'f1',true));
+
+/* ---------- risk matrix ---------- */
+const lvOf=s=>s>=20?5:s>=12?4:s>=5?3:2;
+const PR=['نادرة','غير مرجحة','ممكنة','مرجحة','شبه مؤكدة'],IM=['طفيف','محدود','متوسط','جسيم','كارثي'];
+$('#mx').innerHTML='<div class="ax">الاحتمال ↓ / الأثر ←</div>'+IM.map((m,i)=>`<div class="ax">${i+1}<br>${m}</div>`).join('')+
+ [5,4,3,2,1].map(p=>`<div class="ax">${p} ${PR[p-1]}</div>`+[1,2,3,4,5].map(i=>{const s=p*i;return `<button style="background:${L[lvOf(s)].c}" data-p="${p}" data-i="${i}" aria-label="احتمال ${p} أثر ${i}">${s}</button>`}).join('')).join('');
+$('#mx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#mx').querySelectorAll('.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ const p=+b.dataset.p,i=+b.dataset.i,s=p*i,l=lvOf(s);SND[l]();
+ $('#mxOut').innerHTML=`${ico(l)} الاحتمالية ${PR[p-1]} (${p}) × الأثر ${IM[i-1]} (${i}) = ${s} ← ${lvTxt(l)}${i===5&&l<5?' · أثر كارثي: يستوجب مراجعة مختصة':''}`});
+
+/* ---------- start ---------- */
+blank();setView('radar',true);
+function fromHash(){const c=decodeURIComponent(location.hash.slice(1));const z=Object.values(zmap).find(q=>q.code===c);if(z&&z.el)focusZone(z)}
+addEventListener('hashchange',fromHash);
+const CFG=window.RADAR_FIREBASE;
+if(!(CFG&&CFG.apiKey&&!String(CFG.apiKey).startsWith('ضع'))){
+ /* demo sample (local only) */
+ localA=[{code:'R039',l:3,z:'f1:wc',st:'handle',by:'demo',byPos:'staff',byName:'',at:Date.now()-240000,tr:true,hist:[{s:'new',p:'staff',at:Date.now()-240000},{s:'handle',p:'coord',at:Date.now()-120000}],_id:'s1'},
+  {code:'R054',l:2,z:'out:p3',st:'new',by:'demo',byPos:'staff',byName:'',at:Date.now()-60000,tr:true,hist:[{s:'new',p:'staff',at:Date.now()-60000}],_id:'s2'}];
+ onAlerts();localA.forEach(d=>seen.add(d._id));fromHash();
+}else{
+ demo=false;renderAll();
+ (async()=>{
+  const V='10.12.2',B=`https://www.gstatic.com/firebasejs/${V}/`;
+  try{const [A,U,S]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+   fb={...U,...S};const app=A.initializeApp(CFG);auth=U.getAuth(app);fs=S.getFirestore(app);
+   U.onAuthStateChanged(auth,u=>identify(u));fromHash()}
+  catch(e){toast(0,'تعذّر تحميل المنصة','تحقّقي من الاتصال بالإنترنت ثم حدّثي الصفحة.',false,8000)}
+ })();
+}
+async function identify(u){
+ unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];alerts=[];acks={};ackPos={};seen.clear();loaded=false;online=false;
+ me=u?u.uid:null;ident={kind:null,pos:'viewer',name:''};
+ if(!u){renderAll();return}
+ try{
+  if(u.isAnonymous){const s=await fb.getDoc(fb.doc(fs,'members',u.uid));if(!s.exists()){renderAll();return}ident={kind:'staff',pos:'staff',name:String(s.data().name||'').slice(0,40)}}
+  else{const s=await fb.getDoc(fb.doc(fs,'officials',(u.email||'').toLowerCase()));const pos=s.exists()&&s.data().pos;
+   if(!OFFKEYS.includes(pos)){toast(0,'الحساب غير مسجّل كمسؤولة','راجعي مدير النظام لإضافة بريدك.',false,6000);await fb.signOut(auth);return}
+   ident={kind:'official',pos,name:POS[pos].n}}
+ }catch(e){toast(0,'تعذّر التحقق من الحساب','تحقّقي من الاتصال، أو أعيدي الدخول برمز المدرسة الحالي.',false,6000);ident={kind:null,pos:'viewer',name:''};try{await fb.signOut(auth)}catch(x){}return}
+ renderAll();
+ const timer=setTimeout(()=>{if(!online){renderAll();toast(0,'تعذّر الوصول إلى البيانات بعد','قد تكون المعروضات قديمة. ستُحدَّث تلقائياً عند عودة الاتصال.',false,6000)}},10000);
+ unsubs.push(fb.onSnapshot(fb.query(fb.collection(fs,'alerts'),fb.orderBy('at','desc'),fb.limit(200)),{includeMetadataChanges:true},s=>{
+   online=!s.metadata.fromCache&&navigator.onLine!==false;if(online)clearTimeout(timer);
+   const arr=s.docs.map(d=>clean(d.id,d.data())).filter(Boolean);
+   if(!loaded){arr.forEach(a=>{seen.add(a.id);prevSt[a.id]=a.st});loaded=true}
+   alerts=arr;detect();renderAll()},
+  e=>{online=false;renderAll();toast(0,'انقطع الاتصال بالبيانات',String(e&&e.code||'').includes('permission')?'تغيّر رمز المدرسة أو صلاحيتك. أعيدي الدخول.':'حدّثي الصفحة.',false,8000)}));
+ unsubs.push(fb.onSnapshot(fb.collection(fs,'acks'),s=>{acks={};ackPos={};s.docs.forEach(d=>{const v=d.data();if(v&&v.m&&typeof v.m==='object'){acks[d.id]=v.m;if(OFFKEYS.includes(v.pos))ackPos[d.id]=v.pos}});renderAll()},()=>{}));
+}
+addEventListener('offline',()=>{online=false;renderAll()});addEventListener('online',()=>renderAll());
+setInterval(()=>{renderAll()},30000);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</body>
+</html>

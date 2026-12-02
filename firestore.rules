@@ -1,0 +1,68 @@
+rules_version = '2';
+// قواعد منصة رادار — تُلصق في Firebase Console ← Firestore Database ← Rules ← Publish
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function email() { return request.auth.token.email; }
+    function isOfficial() {
+      return signedIn() && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/officials/$(email()));
+    }
+    function offPos() { return get(/databases/$(database)/documents/officials/$(email())).data.pos; }
+    function isCloser() { return isOfficial() && offPos() in ['principal','vp1','vp2','coord']; }
+    function gate() { return get(/databases/$(database)/documents/config/gate).data.k; }
+    function isMember() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.k == gate();
+    }
+    function canUse() { return isOfficial() || isMember(); }
+    function myPos() { return isOfficial() ? offPos() : 'staff'; }
+
+    // لا يقرؤها ولا يعدّلها أحد من المنصة؛ تُدار من لوحة Firebase فقط
+    match /config/{doc} { allow read, write: if false; }
+
+    // المسؤولات: معرّف المستند = البريد بأحرف صغيرة، والحقل pos = المنصب
+    match /officials/{em} {
+      allow read: if signedIn() && email() == em;
+      allow write: if false;
+    }
+
+    // المنسوبات: الدخول برمز المدرسة
+    match /members/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['k','name','at'])
+        && request.resource.data.k == gate()
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40;
+      allow delete: if false;
+    }
+
+    match /alerts/{id} {
+      allow read: if canUse();
+      // البلاغ العادي (2–3) لأي منسوبة؛ الخطير والحرج (4–5) للمسؤولات فقط
+      allow create: if canUse()
+        && request.resource.data.keys().hasOnly(['code','l','z','st','by','byPos','byName','at','tr','hist'])
+        && request.resource.data.l is int && request.resource.data.l >= 2 && request.resource.data.l <= 5
+        && (request.resource.data.l <= 3 || isOfficial())
+        && request.resource.data.st == 'new'
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.byPos == myPos()
+        && request.resource.data.byName is string && request.resource.data.byName.size() <= 40;
+      // إدارة البلاغ وإغلاقه: المديرة والوكيلتان ومنسقة الأمن والسلامة فقط
+      allow update: if isCloser()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st','resp','why','hist','upd','closedAt'])
+        && request.resource.data.st in ['new','verify','active','handle','watch','closed','cancel'];
+      allow delete: if false;
+    }
+
+    // تأكيد الاستلام: كل حساب يكتب مستنده فقط
+    match /acks/{uid} {
+      allow read: if canUse();
+      allow write: if canUse() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['m','pos'])
+        && request.resource.data.pos == myPos();
+    }
+  }
+}
