@@ -10,7 +10,7 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/officials/$(email()));
     }
     function offPos() { return get(/databases/$(database)/documents/officials/$(email())).data.pos; }
-    function isCloser() { return isOfficial() && offPos() in ['principal','vp1','vp2','coord']; }
+    function isCloser() { return isOfficial() && offPos() in ['principal','vp1','vp2','coord','admin']; }
     function gate() { return get(/databases/$(database)/documents/config/gate).data.k; }
     function isMember() {
       return signedIn()

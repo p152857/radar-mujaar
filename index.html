@@ -224,7 +224,7 @@ th{font-size:13px;color:var(--mute)}
   <div class="card">
    <h2>الأدوار والصلاحيات</h2>
    <table class="stack"><thead><tr><th>المنصب</th><th>الاسم</th><th>بلاغ عادي</th><th>بلاغ خطير/حرج</th><th>إدارة وإغلاق</th></tr></thead><tbody id="roleT"></tbody></table>
-   <p class="note">البلاغ العادي = متوسط (3) أو منخفض (2). البلاغ الخطير/الحرج = مرتفع (4) أو حرج (5) أو SOS. المنسوبات يدخلن برمز المدرسة واسمهن؛ المسؤولات بالبريد وكلمة المرور. مدير النظام يدير الحسابات من لوحة Firebase.</p>
+   <p class="note">البلاغ العادي = متوسط (3) أو منخفض (2). البلاغ الخطير/الحرج = مرتفع (4) أو حرج (5) أو SOS. المنسوبات يدخلن برمز المدرسة واسمهن؛ المسؤولات بالبريد وكلمة المرور. مدير النظام يدير الحسابات من لوحة Firebase ويملك صلاحيات المسؤولات كاملة.</p>
   </div>
    </div>
  <div class="two">
@@ -294,9 +294,10 @@ const POS={
  counsel:{t:'المرشدة الطلابية',n:'أفراح شعبي',crit:1,close:0},
  staff:{t:'منسوبة المدرسة',n:'',crit:0,close:0},
  sysadmin:{t:'مدير النظام',n:'',crit:0,close:0},
+ admin:{t:'مدير النظام',n:'Kaspersky',crit:1,close:1},
  viewer:{t:'اطلاع فقط',n:'',crit:0,close:0,ro:1}};
 const OFFICIAL=k=>POS[k]&&POS[k].crit;
-$('#roleT').innerHTML=['principal','vp1','vp2','coord','activity','counsel','staff'].map(k=>{const p=POS[k];return `<tr><td data-l="المنصب"><b>${p.t}</b></td><td data-l="الاسم">${p.n||'كل المنسوبات'}</td><td data-l="بلاغ عادي" class="yes">✓</td><td data-l="بلاغ خطير/حرج" class="${p.crit?'yes':'nop'}">${p.crit?'✓':'—'}</td><td data-l="إدارة وإغلاق" class="${p.close?'yes':'nop'}">${p.close?'✓':'—'}</td></tr>`}).join('');
+$('#roleT').innerHTML=['admin','principal','vp1','vp2','coord','activity','counsel','staff'].map(k=>{const p=POS[k];return `<tr><td data-l="المنصب"><b>${p.t}</b></td><td data-l="الاسم">${p.n||'كل المنسوبات'}</td><td data-l="بلاغ عادي" class="yes">✓</td><td data-l="بلاغ خطير/حرج" class="${p.crit?'yes':'nop'}">${p.crit?'✓':'—'}</td><td data-l="إدارة وإغلاق" class="${p.close?'yes':'nop'}">${p.close?'✓':'—'}</td></tr>`}).join('');
 
 /* ---------- sound + voice ---------- */
 let ac=null,master=null,armed=false,tts=null;
@@ -379,7 +380,7 @@ $('#legend').innerHTML=[5,4,3,2,1,0].map(l=>`<span>${ico(l)}${lvTxt(l)}</span>`)
 let fb=null,auth=null,fs=null,me=null,online=false,demo=true,demoPos='coord';
 let ident={kind:null,pos:'viewer',name:''};
 let alerts=[],acks={},ackPos={},unsubs=[];const seen=new Set(),prevSt={},repCount={};let loaded=false;const t0=Date.now();
-const OFFKEYS=['principal','vp1','vp2','coord','activity','counsel'];
+const OFFKEYS=['principal','vp1','vp2','coord','activity','counsel','admin'];
 const roleOf=uid=>ackPos[uid]||null;
 const myPos=()=>demo?demoPos:ident.pos;
 const P=()=>POS[myPos()]||POS.viewer;
