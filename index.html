@@ -108,7 +108,7 @@ svg text{font-family:Cairo,sans-serif;fill:var(--ink);font-weight:700;pointer-ev
 .rbtns{display:flex;gap:6px;flex-wrap:wrap}.rbtns button{background:#0c2224;color:#dff;border-color:#1d3b3d}
 .radar:fullscreen{padding:3vh 3vw;align-items:center}.radar:fullscreen .rlist{max-height:70vh}
 .hud{position:absolute;top:18px;inset-inline-end:18px;background:rgba(0,0,0,.75);color:#fff;border-radius:10px;padding:4px 12px;font-size:14px;z-index:3;font-variant-numeric:tabular-nums;display:none}
-.hud b{font-size:20px;color:#ffcf33}
+.hud b{font-size:20px;color:#ffcf33}.hud button{min-height:38px;margin-inline-start:8px;background:#16834E;color:#fff;border:0;font-size:14px}.hud small{display:block;font-size:12px;color:#cfe}
 .toasts{position:absolute;top:14px;inset-inline-start:14px;z-index:4;display:grid;gap:8px;width:min(370px,calc(100% - 28px))}
 .toast{background:#0c1a1c;color:#eef;border-radius:14px;padding:10px 14px;border-inline-start:7px solid var(--c);box-shadow:0 14px 30px rgba(0,0,0,.35);font-size:14px;animation:tin .35s ease-out}
 .toast b{display:flex;gap:6px;align-items:center;font-size:15px;color:#fff}.toast span{color:#b9c9c6}
@@ -405,7 +405,7 @@ const store={
   if(demo||!me){renderAll();return}
   await fb.setDoc(fb.doc(fs,'acks',me),{m,pos:OFFKEYS.includes(myPos())?myPos():'staff'})}};
 function onAlerts(){ /* demo */
- alerts=localA.map(d=>clean(d._id,d)).filter(Boolean);detect();renderAll()}
+ alerts=localA.map(d=>clean(d._id,d)).filter(Boolean);detect();resumeEvac();renderAll()}
 const fail=(e)=>{const c=e&&e.code||'';toast(0,'تعذّر الحفظ',c.includes('permission')?'صلاحية حسابك لا تسمح بهذه العملية.':c.includes('resource-exhausted')?'تجاوزت المنصة الحد اليومي المجاني. حاولي لاحقاً.':'تحقّقي من الاتصال وأعيدي المحاولة.',false,6000)};
 
 /* ---------- alarm detection: new alerts and closures arrive on every open device ---------- */
@@ -418,8 +418,10 @@ function detect(){
   if(prevSt[a.id]!==a.st){const was=prevSt[a.id];prevSt[a.id]=a.st;
    if(a.st==='closed'){if(a.l>=4){SND[1]();say(END,700)}toast(1,'تم اعتماد انتهاء الحالة',`${esc(a.h.t)} · ${esc(loc(a.z))}`,a.tr,4500);if(ovA&&ovA.id===a.id)hideOv()}
    else if(a.st==='cancel'){toast(0,'أُلغي البلاغ',`${esc(a.h.t)} · ${a.why}`,a.tr,4000);if(ovA&&ovA.id===a.id)hideOv()}
-   else if(a.st==='active'&&was!=='active'){toast(a.l,`بلاغ مؤكد · ${a.resp}`,`${esc(a.h.t)} · ${esc(loc(a.z))}`,a.tr);if(a.resp==='إخلاء خارجي')runEvac(a.z.fl.id==='out'?'f1':a.z.fl.id,a.tr)}}
+   else if(a.st==='active'&&was!=='active'){toast(a.l,`بلاغ مؤكد · ${a.resp}`,`${esc(a.h.t)} · ${esc(loc(a.z))}`,a.tr);if(a.resp==='إخلاء خارجي')runEvac(a.z.fl.id==='out'?'f1':a.z.fl.id,a.tr,a.id)}
+   if(ev&&ev.alertId===a.id&&a.st!=='active')stopEvac(was==='active'&&['handle','watch','closed'].includes(a.st))}
  })}
+function resumeEvac(){if(ev)return;const a=alerts.find(q=>live(q)&&q.st==='active'&&q.resp==='إخلاء خارجي');if(a)runEvac(a.z.fl.id==='out'?'f1':a.z.fl.id,a.tr,a.id)}
 function announce(a){
  const off=OFFICIAL(myPos());
  if(!demo&&a.by===me){if(a.l>=4&&!ackedBy(a,me))store.ack(a).catch(()=>{});return}
@@ -454,12 +456,12 @@ function renderAll(){
  F.forEach(f=>{f.el.querySelector('.pins').innerHTML='';let alarm=false;f.zones.forEach(z=>{if(!z.el)return;const zl=lv.filter(a=>a.z===z);const top=Math.max(0,...zl.map(a=>a.l));
   if(top){z.el.dataset.lv=top;if(top===5)alarm=true}else delete z.el.dataset.lv;
   zl.forEach((a,k)=>{const x=z.x+z.w-16-k*26,y=z.y+16;f.el.querySelector('.pins').insertAdjacentHTML('beforeend',`<g class="pin">${reduce||a.l<4?'':`<circle class="pring" cx="${x}" cy="${y}" r="10" fill="${L[a.l].c}"/>`}<circle cx="${x}" cy="${y}" r="11" fill="${L[a.l].c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" style="fill:#fff">${a.l}</text></g>`)})});f.el.classList.toggle('alarm',alarm)});
- renderRadar(th,lv);renderLog();renderAcct();if(sel)renderForm(sel,true);
+ renderRadar(th,lv);renderLog();renderAcct();if(sel)renderForm(sel,true);if(ev&&ev.alertId&&ev.lastPos!==myPos()){ev.lastPos=myPos();hudEvac()}
 }
 function act(a){const p=P(),b=(x,t)=>`<button data-a="${x}">${t}</button>`;let h='';const uid=me||'demo';
  if(live(a)&&!ackedBy(a,uid))h+=b('ack','تأكيد الاستلام');
  if(p.close&&live(a)){
-  if(NEXT[a.st])h+=b(NEXT[a.st][0],NEXT[a.st][1]);
+  if(NEXT[a.st])h+=(a.st==='active'&&a.resp==='إخلاء خارجي')?b('handle','تأكيد اكتمال الإخلاء والحصر'):b(NEXT[a.st][0],NEXT[a.st][1]);
   if(a.st==='verify')h+=`<select data-s="resp" aria-label="نوع الاستجابة">${RESP.map(x=>`<option>${x}</option>`).join('')}</select>${b('activate','تأكيد وتفعيل')}`;
   if(a.st==='watch')h+=b('close','اعتماد الإغلاق');
   if(['new','verify'].includes(a.st))h+=`<select data-s="why" aria-label="سبب الإلغاء">${CANCEL.map(x=>`<option>${x}</option>`).join('')}</select>${b('cancel','إلغاء')}`}
@@ -587,21 +589,36 @@ async function officialIn(email,pw,btn){btn&&(btn.disabled=true);
 $('#mode').addEventListener('click',e=>{train=!train;const b=e.currentTarget;b.setAttribute('aria-pressed',train);b.textContent=train?'وضع التدريب':'وضع التشغيل';
  const m=$('#modeBar');m.classList.toggle('real',!train);m.innerHTML=`<span>${train?'وضع التدريب — البلاغات الجديدة موسومة «تدريب» وليست حالات حقيقية':'وضع التشغيل الفعلي — البلاغات الجديدة تُعامل كحالات حقيقية'}</span>`;SND.click()});
 
-/* ---------- evacuation animation ---------- */
-let drilling=false;
-function runEvac(fid,tr){if(drilling)return;setView(fid,true);drilling=true;
- const fl=F.find(f=>f.id===fid),el=fl.el,pg=el.querySelector('.ppl'),hud=$('#hud');
- el.classList.add('drilling');evacSnd();hud.style.display='block';
- toast(5,'إخلاء خارجي · '+fl.n,'حصر الطالبات في نقطة التجمّع دون نشر الأسماء',tr);
- const dots=[];el.querySelectorAll('.route').forEach((p,pi)=>{const Ln=p.getTotalLength();for(let k=0;k<7;k++){const c=document.createElementNS(NS,'circle');c.setAttribute('r',8);c.setAttribute('fill','#16834E');c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','2.5');pg.appendChild(c);dots.push({c,p,Ln,off:k*.08+pi*.03})}});
- const dur=reduce?1500:9000,s0=performance.now(),target=fid==='out'?96:fid==='f1'?142:188;
- const step=t=>{const k=Math.min(1,(t-s0)/dur);
-  dots.forEach(d=>{const u=Math.max(0,Math.min(1,k*1.5-d.off)),pt=d.p.getPointAtLength(u*d.Ln);d.c.setAttribute('cx',pt.x);d.c.setAttribute('cy',pt.y);d.c.setAttribute('opacity',u>=1?0:1)});
-  const s=Math.round(target*k);hud.innerHTML=`${tr?'تدريب · ':''}زمن الإخلاء <b>${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</b>`;
-  if(k<1)requestAnimationFrame(step);else{el.classList.remove('drilling');pg.innerHTML='';drilling=false;SND[1]();say('اكتمل الإخلاء. يرجى البقاء في نقطة التجمّع حتى انتهاء الحصر.',800);
-   toast(1,'اكتمل الإخلاء',`${fl.n}: ${Math.floor(target/60)}:${String(target%60).padStart(2,'0')} دقيقة (محاكاة)`,tr);setTimeout(()=>hud.style.display='none',5000)}};
- requestAnimationFrame(step)}
-$('#drill').addEventListener('click',()=>runEvac(F.some(f=>f.id===cur)?cur:'f1',true));
+/* ---------- evacuation: runs until it is confirmed complete (never ends by itself) ---------- */
+let ev=null;
+const fmtT=sec=>`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+function runEvac(fid,tr,alertId){
+ if(ev){if(alertId&&!ev.alertId){ev.alertId=alertId;ev.tr=tr;hudEvac()}return}
+ setView(fid,true);
+ const fl=F.find(f=>f.id===fid),el=fl.el,pg=el.querySelector('.ppl');
+ el.classList.add('drilling');evacSnd();$('#hud').style.display='block';
+ toast(5,(alertId?'إخلاء خارجي · ':'تمرين إخلاء · ')+fl.n,'توجّهن إلى نقطة التجمّع · يبقى الإخلاء قائماً حتى تأكيد اكتماله',tr,9000);
+ const dots=[];el.querySelectorAll('.route').forEach((p,pi)=>{const Ln=p.getTotalLength();for(let k=0;k<5;k++){const c=document.createElementNS(NS,'circle');c.setAttribute('r',8);c.setAttribute('fill','#16834E');c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','2.5');pg.appendChild(c);dots.push({c,p,Ln,off:k/5+pi*.07})}});
+ ev={fid,fl,el,pg,dots,tr,alertId,t0:Date.now(),raf:0,rep:setInterval(()=>{if(ev)evacSnd()},20000)};
+ const step=t=>{if(!ev)return;
+  if(!reduce)ev.dots.forEach(d=>{const u=((t/7000)+d.off)%1,pt=d.p.getPointAtLength(u*d.Ln);d.c.setAttribute('cx',pt.x);d.c.setAttribute('cy',pt.y);d.c.setAttribute('opacity',u>.92?0:1)});
+  const sec=Math.floor((Date.now()-ev.t0)/1000);const b=$('#hudT');if(b)b.textContent=fmtT(sec);
+  ev.raf=requestAnimationFrame(step)};
+ hudEvac();ev.raf=requestAnimationFrame(step);
+}
+function hudEvac(){if(!ev)return;const p=P(),hud=$('#hud');
+ const btn=!ev.alertId?'<button id="evEnd">إنهاء التمرين</button>':p.close?'<button id="evEnd">تأكيد اكتمال الإخلاء والحصر</button>':'<small>بانتظار تأكيد اكتمال الإخلاء من المسؤولات</small>';
+ hud.innerHTML=`${ev.tr?'تدريب · ':''}إخلاء جارٍ <b id="hudT">0:00</b> ${btn}`;
+ const e=$('#evEnd');if(e)e.addEventListener('click',()=>{
+  if(!ev.alertId){stopEvac(true);return}
+  const a=alerts.find(q=>q.id===ev.alertId);if(!a){stopEvac(true);return}
+  e.disabled=true;store.upd(a,{st:'handle'}).catch(err=>{e.disabled=false;fail(err)})})}
+function stopEvac(done){if(!ev)return;const sec=Math.floor((Date.now()-ev.t0)/1000),{el,pg,fl,tr}=ev;
+ cancelAnimationFrame(ev.raf);clearInterval(ev.rep);el.classList.remove('drilling');pg.innerHTML='';ev=null;
+ if(done){SND[1]();say('اكتمل الإخلاء. يرجى البقاء في نقطة التجمّع حتى انتهاء الحصر وتعليمات الإدارة.',700);
+  toast(1,'اكتمل الإخلاء',`${fl.n} · زمن الإخلاء ${fmtT(sec)} دقيقة — سُجّل للمقارنة`,tr,8000)}
+ $('#hud').innerHTML=done?`اكتمل الإخلاء <b>${fmtT(sec)}</b>`:'';setTimeout(()=>{if(!ev)$('#hud').style.display='none'},done?8000:0)}
+$('#drill').addEventListener('click',()=>{if(ev)return;runEvac(F.some(f=>f.id===cur)?cur:'f1',true,null)});
 
 /* ---------- risk matrix ---------- */
 const lvOf=s=>s>=20?5:s>=12?4:s>=5?3:2;
@@ -648,7 +665,7 @@ async function identify(u){
    online=!s.metadata.fromCache&&navigator.onLine!==false;if(online)clearTimeout(timer);
    const arr=s.docs.map(d=>clean(d.id,d.data())).filter(Boolean);
    if(!loaded){arr.forEach(a=>{seen.add(a.id);prevSt[a.id]=a.st});loaded=true}
-   alerts=arr;detect();renderAll()},
+   alerts=arr;detect();resumeEvac();renderAll()},
   e=>{online=false;renderAll();toast(0,'انقطع الاتصال بالبيانات',String(e&&e.code||'').includes('permission')?'تغيّر رمز المدرسة أو صلاحيتك. أعيدي الدخول.':'حدّثي الصفحة.',false,8000)}));
  unsubs.push(fb.onSnapshot(fb.collection(fs,'acks'),s=>{acks={};ackPos={};s.docs.forEach(d=>{const v=d.data();if(v&&v.m&&typeof v.m==='object'){acks[d.id]=v.m;if(OFFKEYS.includes(v.pos))ackPos[d.id]=v.pos}});renderAll()},()=>{}));
 }
